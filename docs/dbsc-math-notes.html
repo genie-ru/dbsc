@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>DBSC 数理ノート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: 教科書の本文カラム（約44字）と、図だけ幅いっぱいに張り出す「実験台」。銅＝鍵とTPM、青緑＝サーバーと検証、赤＝攻撃者、琥珀＝Cookie */
+:root{
+  --bg:#F1F4F3; --surface:#FAFBFB; --fg:#17201E; --muted:#56635F; --line:#D2DAD7;
+  --copper:#A3561F; --teal:#17695F; --alert:#B0302B; --cookie:#A8771F;
+  --obj:#C5CFCB; --stage:#E3E9E7; --code-bg:#E6EBE9;
+  --display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --body:"IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1514; --surface:#151D1B; --fg:#E1E8E6; --muted:#97A5A1; --line:#283431;
+    --copper:#DD8A4D; --teal:#4CB0A3; --alert:#E3655E; --cookie:#E0B25A;
+    --obj:#3A4744; --stage:#0B100F; --code-bg:#1B2523; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1514; --surface:#151D1B; --fg:#E1E8E6; --muted:#97A5A1; --line:#283431;
+  --copper:#DD8A4D; --teal:#4CB0A3; --alert:#E3655E; --cookie:#E0B25A;
+  --obj:#3A4744; --stage:#0B100F; --code-bg:#1B2523; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.85;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;padding-block:56px 96px}
+.prose{max-width:44em}
+h1,h2{font-family:var(--display);font-weight:800;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(2.3rem,6vw,3.8rem);line-height:1.15;margin:0}
+h2{font-size:clamp(1.6rem,3.4vw,2.1rem);line-height:1.3;margin:4.5rem 0 1rem;display:flex;gap:.6em;align-items:baseline;flex-wrap:wrap}
+h2 .sec{font-family:var(--mono);font-weight:500;font-size:.55em;color:var(--copper);letter-spacing:.06em}
+h3{font-size:1.1rem;font-weight:700;margin:2.4rem 0 .4rem}
+p{margin:.7rem 0}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.08rem;color:var(--muted);max-width:40em;margin-top:1rem}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.08em .35em;border-radius:4px}
+pre{font-family:var(--mono);font-size:.85rem;line-height:1.6;background:var(--code-bg);padding:1rem 1.1rem;border-radius:6px;overflow-x:auto;margin:1rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.tbl{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem;line-height:1.6}
+th{font-family:var(--mono);font-weight:500;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--fg)}
+td{padding:.55rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap}
+.note{font-size:.9rem;color:var(--muted);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.8rem 0;margin:1.6rem 0}
+.toc{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin:1.8rem 0 0;padding:0;list-style:none;font-size:.92rem}
+.toc a{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:hover{border-color:var(--copper)}
+.toc span{font-family:var(--mono);color:var(--copper);margin-right:.35em;font-size:.85em}
+
+/* 3D stages */
+.figure{margin:2.2rem 0}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:10px;overflow:hidden;width:100%;max-width:100%;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+.stage canvas{display:block;width:100%;height:100%}
+#proto{aspect-ratio:16/8;min-height:340px}
+#torus{aspect-ratio:1/1;min-height:300px}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;font-family:var(--mono);font-size:11.5px;line-height:1.3;white-space:nowrap;padding:2px 7px;border-radius:4px;background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.lbl.static{background:transparent;border-color:transparent;color:var(--muted)}
+.lbl[data-tone="copper"]{border-color:var(--copper);color:var(--copper)}
+.lbl[data-tone="teal"]{border-color:var(--teal);color:var(--teal)}
+.lbl[data-tone="alert"]{border-color:var(--alert);color:var(--alert)}
+.lbl[data-tone="cookie"]{border-color:var(--cookie);color:var(--cookie)}
+[hidden]{display:none!important}
+#gl{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.stage .labels,.stage .hint,.stage .fallback{z-index:3}
+.stage{border-radius:4px}
+#keyflip,#layers,#gates,#euf,#priv{aspect-ratio:16/8;min-height:320px}
+#win3{aspect-ratio:16/7;min-height:300px}
+#tree{aspect-ratio:16/10;min-height:360px}
+.lbl.sm{font-size:10.5px;padding:1px 5px}
+.lbl.eq{font-family:var(--display);font-size:14px;padding:4px 10px;border-color:var(--fg)}
+.lbl.static.sm{background:transparent;border-color:transparent}
+.lbl mjx-container{overflow:visible!important;display:inline-block!important;margin:0!important;max-width:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+select{font-family:var(--mono);font-size:.82rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.4rem .5rem;max-width:100%}
+.figcap{font-size:.85rem;color:var(--muted);margin-top:.6rem;max-width:52em}
+.ctl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;margin-top:.9rem;align-items:center}
+.g-out{white-space:pre-wrap}
+.panel .panel{gap:.6rem}
+.fallback{display:none;position:absolute;inset:0;place-items:center;padding:1rem;text-align:center;color:var(--muted)}
+.nogl .fallback{display:grid}
+.hint{position:absolute;right:max(10px,env(safe-area-inset-right,0px));bottom:8px;font-family:var(--mono);font-size:11px;color:var(--muted);pointer-events:none}
+
+.player{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;margin-top:.9rem}
+.ctrl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+button,.btn{font-family:var(--mono);font-size:.82rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.45rem .85rem;cursor:pointer}
+button:hover{border-color:var(--copper)}
+button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.dots{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.dots button{width:28px;height:28px;padding:0;border-radius:50%;font-size:.72rem;display:grid;place-items:center}
+.dots button[aria-current="step"]{background:var(--copper);border-color:var(--copper);color:var(--bg)}
+.cap{display:grid;gap:.35rem;min-width:0}
+.cap-title{font-family:var(--display);font-weight:800;font-size:1.25rem}
+.cap-title small{font-family:var(--mono);font-weight:400;font-size:.75rem;color:var(--muted);margin-right:.6em}
+.cap pre{margin:.2rem 0;white-space:pre-wrap;word-break:break-all}
+.cap-text{color:var(--muted);max-width:52em}
+
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6rem;align-items:start}
+@media (max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.panel{display:grid;gap:.7rem;min-width:0;font-size:.95rem}
+.readout{font-family:var(--mono);font-size:.85rem;display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;font-variant-numeric:tabular-nums}
+.readout dt{color:var(--muted)}
+.readout dd{margin:0}
+.found{color:var(--teal);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--copper)}
+label.row{display:grid;gap:.2rem;font-size:.9rem}
+label.row b{font-family:var(--mono);font-weight:500}
+.check{display:flex;gap:.5rem;align-items:center;font-size:.9rem}
+
+.thm{border:1px solid var(--fg);background:var(--surface);padding:1.1rem 1.3rem;margin:1.4rem 0;border-radius:2px}
+.thm-h{font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--copper);margin-bottom:.3rem}
+.blk{border:1px solid var(--line);background:var(--surface);padding:.9rem 1.2rem;margin:1.2rem 0;border-radius:2px;min-width:0}
+.blk>p:first-of-type{margin-top:.2rem}
+.blk ul{margin:.4rem 0;padding-left:1.2rem}
+.blk-h{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;font-weight:500}
+.blk.def .blk-h{color:var(--teal)}
+.blk.asm{border-style:dashed}
+.blk.asm .blk-h{color:var(--cookie)}
+.blk.lem .blk-h{color:var(--copper)}
+.blk.thm{border-color:var(--fg)}
+.blk.thm .blk-h{color:var(--copper)}
+.proof{padding-left:1rem;border-left:1px solid var(--line)}
+.qed{float:right;font-family:var(--mono)}
+details.ex{border-top:1px solid var(--line);padding:.7rem 0}
+details.ex:last-of-type{border-bottom:1px solid var(--line)}
+details.ex summary{cursor:pointer;font-weight:700}
+details.ex summary span{font-family:var(--mono);color:var(--copper);font-weight:500;margin-right:.5em}
+details.ex .hintbody{color:var(--muted);margin-top:.4rem}
+
+.win-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.6rem}
+#win{display:block;width:100%;min-width:560px;height:auto}
+#win .ax{stroke:var(--muted);stroke-width:1}
+#win .tk,#win .rl,#win .mk{fill:var(--muted);font-family:var(--mono);font-size:12px}
+#win .tk{text-anchor:middle}
+#win .mk{text-anchor:middle;fill:var(--fg)}
+#win .b-alert{fill:var(--alert);opacity:.85}
+#win .b-cop{fill:var(--copper);opacity:.85}
+#win .b-cop.inf{fill:var(--alert);opacity:.5}
+#win .dash{stroke:var(--fg);stroke-dasharray:3 3;stroke-width:1}
+#win .infx{fill:var(--alert);font-family:var(--mono);font-size:12px}
+.win-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem}
+.win-out{font-family:var(--mono);font-size:.95rem;margin-top:.8rem;font-variant-numeric:tabular-nums}
+
+.lv{display:inline-block;font-family:var(--mono);font-size:.74rem;padding:.05rem .5rem;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.lv.l1{border-color:var(--teal);color:var(--teal)}
+.lv.l2{border-color:var(--cookie);color:var(--cookie)}
+.lv.l3{border-color:var(--copper);color:var(--copper)}
+.lv.l4{border-color:var(--alert);color:var(--alert)}
+footer{margin-top:5rem;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1.2rem}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Device Bound Session Credentials · W3C WebAppSec</div>
+  <h1>DBSC 数理ノート</h1>
+  <p class="lede">セッション Cookie を端末の鍵に縛る仕組みを、仕様・暗号・証明の三層で読みます。W3C Editor's Draft（2026年12月14日版）と Explainer をもとにまとめました。</p>
+  <ul class="toc">
+    <li><a href="#s0"><span>§0</span>全体の流れと今の方式</a></li>
+    <li><a href="#s1"><span>§1</span>仕様の構造</a></li>
+    <li><a href="#s2"><span>§2</span>仕様を数学にする</a></li>
+    <li><a href="#s3"><span>§3</span>暗号の部品</a></li>
+    <li><a href="#s4"><span>§4</span>安全性の定理</a></li>
+    <li><a href="#s5"><span>§5</span>プライバシー</a></li>
+    <li><a href="#s6"><span>§6</span>レベル感</a></li>
+    <li><a href="#s7"><span>§7</span>学習の進め方</a></li>
+    <li><a href="#s8"><span>§8</span>足りないもの</a></li>
+  </ul>
+  <p class="note prose">§2〜§5 は前提・定義・定理・証明の形で書いています。これらはこのノートで仕様を数学的に書き直したものです。W3C 仕様そのものには形式的な定義も証明もありません。仕様の本文は 2026年12月15日に 11 章まで原文で確認しました。Editor's Draft は今後も変わるので、実装の前には最新版と照らし合わせてください。</p>
+</header>
+
+<section id="s0">
+  <h2><span class="sec">§0</span>全体の流れ</h2>
+  <div class="prose">
+    <p>DBSC の核は「長く使える権限は取り出せない鍵に置き、Cookie は数分で切れるものにする」という分担です。下の 3D は登録から攻撃の失敗までを 9 場面で再生します。ドラッグで視点を回せます。</p>
+  </div>
+  <div class="figure">
+    <div class="stage" id="proto" role="img" aria-label="ブラウザ、サーバー、攻撃者の端末の間でやり取りされるメッセージを示す 3D アニメーション">
+      <div class="labels"></div>
+      <div class="fallback">この環境では WebGL が使えないため 3D を表示できません。下の説明は通常どおり読めます。</div>
+      <div class="hint">ドラッグで回転</div>
+    </div>
+    <div class="player">
+      <div class="ctrl">
+        <button id="p-prev" type="button">◀ 前へ</button>
+        <button id="p-play" type="button" class="primary">一時停止</button>
+        <button id="p-next" type="button">次へ ▶</button>
+        <div class="dots" id="p-dots" aria-label="場面を選ぶ"></div>
+      </div>
+      <div class="cap" aria-live="polite">
+        <div class="cap-title" id="cap-title"></div>
+        <pre id="cap-head"><code></code></pre>
+        <div class="cap-text" id="cap-text"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose">
+    <h3>今のセッションの仕組みとの比較</h3>
+    <p>今の Web のセッションは大きく 2 種類あります。</p>
+    <p><b>1. サーバー側セッション。</b>ログインに成功すると、サーバーは推測できない乱数 $\mathit{sid}$ を作り、ストアに $\mathit{sid}\mapsto\{\text{ユーザー},\text{期限},\dots\}$ を保存して、<code>Set-Cookie: sid=…; HttpOnly; Secure</code> を返します。以降はストアを引いてユーザーを特定します。鍵は使いません。</p>
+    <p><b>2. 署名付きトークン（JWT などのステートレス方式）。</b>サーバーは <code>{ user, exp }</code> に署名したトークンを渡し、以降は署名を検証して中身を信じます。ストアを引く必要はありません。</p>
+    <div class="tbl"><table>
+      <tr><th>署名の方式</th><th>秘密の情報</th><th>検証に使うもの</th></tr>
+      <tr><td>HMAC（HS256）</td><td>共通鍵をサーバーだけが持つ</td><td>同じ共通鍵</td></tr>
+      <tr><td>公開鍵署名（RS256 / ES256）</td><td>秘密鍵を発行するサーバーだけが持つ</td><td>公開鍵を、検証する側のサーバー（別サービスや API ゲートウェイ）が持つ</td></tr>
+    </table></div>
+    <p>どちらの方式でも、ブラウザは鍵を持たず検証もしません。受け取ったものをそのまま送り返すだけです。</p>
+
+    <div class="blk def"><div class="blk-h">定義 0.1（ベアラートークン）</div>
+      <p>資格情報 $\kappa$ による受理の判定が $\mathsf{Valid}(\kappa)$ と時刻だけで決まり、提示した者が誰かによらないとき、$\kappa$ をベアラートークンという。方式 1 の $\mathit{sid}$ も方式 2 のトークンもベアラートークンである。</p>
+    </div>
+    <p>方式 2 の署名が防ぐのは<b>改ざん</b>です（<code>user: alice</code> を <code>user: admin</code> に書き換えること）。<b>コピー</b>は防げません。盗んだトークンは改ざんしていないので、署名ごと正しいままです。定義 0.1 のとおり、受理の判定に提示者が入っていないからです。</p>
+
+    <div class="tbl"><table>
+      <tr><th></th><th>今の署名付きトークン</th><th>DBSC</th></tr>
+      <tr><td>秘密鍵を持つのは</td><td>サーバー</td><td>ブラウザ（TPM の中）</td></tr>
+      <tr><td>公開鍵を持つのは</td><td>検証する側のサーバー</td><td>サーバー（登録時に $\mathit{sid}\mapsto pk$ として保存）</td></tr>
+      <tr><td>署名が証明すること</td><td>このトークンはサーバーが発行した</td><td>このリクエストは登録した端末から来た</td></tr>
+      <tr><td>防げる攻撃</td><td>改ざん</td><td>盗んだものを別の端末で使うこと</td></tr>
+      <tr><td>盗まれると</td><td>トークンの期限まで使われる</td><td>短命 Cookie が切れるまでの数分だけ（定理 4.8）</td></tr>
+    </table></div>
+  </div>
+  <div class="figure">
+    <div class="stage" id="keyflip" role="img" aria-label="左に従来の署名付きトークン、右に DBSC を並べ、同じ盗み方をしたときの結果の違いを示す 3D アニメーション"><div class="labels"></div><div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div><div class="hint">ドラッグで回転</div></div>
+    <p class="figcap">左が従来の署名付きトークン、右が DBSC です。どちらもトークン（Cookie）を同じようにコピーされますが、秘密鍵 sk の置き場所が違うので結果が分かれます。</p>
+  </div>
+  <div class="prose">
+    <p>DBSC は鍵の向きを逆にして、ブラウザの側にも証明させます。今の仕組みを置き換えるのではなく上に重ねるもので、方式 1 でも 2 でも、Cookie の寿命を短くして refresh を足せば使えます。Cookie 自体は DBSC でもベアラートークンのままですが、寿命 $T$ を超えて使い続けるには $sk$ による証明が要る、という点が違います。</p>
+    <p>変わったのは鍵の置き場所というより「誰が何を証明するか」です。従来はサーバーが「このトークンは自分が発行した」と証明し、DBSC ではブラウザが「自分は登録したあの端末だ」と証明します。鍵の置き場所が逆になるのは、この役割の違いの結果です。</p>
+
+    <h3>クライアントが鍵を持つ先行技術</h3>
+    <p>クライアントに秘密鍵を持たせて所有を証明させる発想自体は、以前からあります。</p>
+    <div class="tbl"><table>
+      <tr><th>技術</th><th>クライアントの鍵</th><th>普及しなかった、または用途が違う理由</th></tr>
+      <tr><td>TLS クライアント証明書</td><td>端末が持つ</td><td>証明書の配布と管理が重い。端末を識別できてしまう。主に企業内向け</td></tr>
+      <tr><td>Token Binding（RFC 8471–8473）</td><td>TLS 接続ごとに持つ</td><td>TLS 層への組み込みが複雑で、Chrome から削除された</td></tr>
+      <tr><td>DPoP（RFC 9449）</td><td>クライアントが持つ</td><td>OAuth のトークン用。リクエストごとに署名する</td></tr>
+      <tr><td>WebAuthn / パスキー</td><td>端末が持つ</td><td>ログイン時の認証用で、長く使い続ける鍵。サイトデータを消しても残る</td></tr>
+    </table></div>
+
+    <h3>DBSC の新しさは組み合わせ方</h3>
+    <ul>
+      <li><b>Cookie の仕組みをそのまま使う。</b>アプリのコードをほとんど変えずに導入できる</li>
+      <li><b>署名は refresh のときだけ。</b>数分に 1 回なので、遅い TPM でも実用になる</li>
+      <li><b>リクエストの保留をブラウザが自動で行う。</b>JavaScript が要らない（§2 の定義 2.8）</li>
+      <li><b>セッションごとに使い捨ての鍵。</b>サイトをまたいだ追跡に使えず、サイトデータと一緒に消える（§5 の定理 5.2）</li>
+    </ul>
+    <p>まとめると、「クライアントが鍵の所有を証明する」という確立した考え方を、今の Web の Cookie セッションに後付けできる形にしたのが DBSC です。</p>
+  </div>
+</section>
+
+<section id="s1">
+  <h2><span class="sec">§1</span>W3C 仕様の構造</h2>
+  <div class="prose">
+    <h3>文書の位置づけ</h3>
+    <div class="tbl"><table>
+      <tr><th>項目</th><th>内容</th></tr>
+      <tr><td>状態</td><td>Editor's Draft。標準化前で、仕様自身が「非常に初期の草稿」と書いている</td></tr>
+      <tr><td>担当</td><td>W3C Web Application Security WG</td></tr>
+      <tr><td>編集者</td><td>Daniel Rubery（Google）ほか。以前の編集者に Kristian Monsen</td></tr>
+      <tr><td>議論の場</td><td>GitHub <code>w3c/webappsec-dbsc</code>、メーリングリスト public-webappsec（件名に <code>[dbsc]</code>）</td></tr>
+    </table></div>
+
+    <h3>三層構造</h3>
+    <p>仕様の中心は 7〜9 章で、数学でいえば「定義 → 手続き → 表現」の順になっています。</p>
+    <div class="tbl"><table>
+      <tr><th>章</th><th>内容</th><th>数学での対応</th></tr>
+      <tr><td>7 Framework</td><td>Session store、Device bound session、Session scope、Session credential</td><td>状態空間の定義</td></tr>
+      <tr><td>8 Algorithms</td><td>範囲の判定、refresh の可否、保留の判定、登録、鍵の生成</td><td>状態上の述語と遷移</td></tr>
+      <tr><td>9 Formats</td><td>HTTP ヘッダ、セッション指示 JSON、Proof JWT</td><td>メッセージの符号化</td></tr>
+    </table></div>
+  </div>
+  <div class="figure">
+    <div class="stage" id="layers" role="img" aria-label="仕様の 7 章（定義）、8 章（手続き）、9 章（表現）を 3 枚の層として重ね、要素どうしの依存関係を線で結んだ 3D 図"><div class="labels"></div><div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div><div class="hint">ドラッグで回転</div></div>
+    <p class="figcap">上から 7 章（状態空間）、8 章（その上の述語と遷移）、9 章（通信での表現）。線は「この手続きがこの定義やメッセージを使う」という依存関係です。</p>
+  </div>
+  <div class="prose">
+    <p>このほか 2 章（セキュリティと Non-goals）、3 章（プライバシー）、4 章（WebAuthn を採らなかった理由）、5 章（サーバー実装者向け）が、§4 以降で扱う「理論」の材料になります。</p>
+
+    <h3>HTTP ヘッダ</h3>
+    <div class="tbl"><table>
+      <tr><th>ヘッダ</th><th>向き</th><th>役割</th></tr>
+      <tr><td><code>Secure-Session-Registration</code></td><td>サーバー → UA</td><td>登録の指示。対応アルゴリズム、<code>path</code>、<code>challenge</code>、任意で <code>authorization</code></td></tr>
+      <tr><td><code>Secure-Session-Challenge</code></td><td>サーバー → UA</td><td>署名させる値。例 <code>"c1";id="sid"</code>。403 以外の応答にも載せられる</td></tr>
+      <tr><td><code>Secure-Session-Response</code></td><td>UA → サーバー</td><td>Proof JWT を運ぶ</td></tr>
+      <tr><td><code>Sec-Secure-Session-Id</code></td><td>UA → サーバー</td><td>refresh 対象のセッション。<code>Sec-</code> 接頭辞なのでページの JavaScript からは付けられない</td></tr>
+      <tr><td><code>Secure-Session-Skipped</code></td><td>UA → サーバー</td><td>refresh を省いた理由のデバッグ用（<code>unreachable</code>、<code>server_error</code>、<code>quota_exceeded</code>）</td></tr>
+    </table></div>
+    <p>すべて HTTP Structured Fields（RFC 9651）の文法で書きます。</p>
+
+    <h3>Proof JWT とセッション指示 JSON</h3>
+<pre><code>// 登録時の JWT ヘッダ        // ペイロード
+{ "alg": "ES256",             { "jti": "&lt;challenge&gt;",
+  "typ": "dbsc+jwt",            "authorization": "…" }   // 登録ヘッダにあった場合だけ
+  "jwk": { …公開鍵… } }       // refresh 時はヘッダに jwk を含めない</code></pre>
+<pre><code>{
+  "session_identifier": "sid",
+  "refresh_url": "/refresh",
+  "scope": {
+    "origin": "https://example.com",
+    "include_site": true,
+    "scope_specification": [
+      { "type": "include", "domain": "trusted.example.com", "path": "/only_trusted_path" },
+      { "type": "exclude", "domain": "*.example.com",       "path": "/static" }
+    ]
+  },
+  "credentials": [
+    { "type": "cookie", "name": "auth_cookie",
+      "attributes": "Domain=example.com; Path=/; Secure; HttpOnly; SameSite=None" }
+  ],
+  "allowed_refresh_initiators": [ "…" ]
+}
+// セッションを終えるときは {"continue": false}</code></pre>
+  </div>
+</section>
+
+<section id="s2">
+  <h2><span class="sec">§2</span>仕様を数学にする</h2>
+  <div class="prose">
+    <p>この節ではブラウザ側のアルゴリズム（仕様 8.2〜8.5 章）を定義し、その性質を証明します。</p>
+
+    <div class="blk def"><div class="blk-h">定義 2.1（URL とリクエスト）</div>
+      <p>$\mathcal{U}$ を URL の集合とし、関数 $\mathsf{origin},\ \mathsf{site},\ \mathsf{host},\ \mathsf{path}$ が定義されているとする。リクエストは組 $r=(u_r,\ o_r,\ K_r,\ D_r)$ である。$u_r\in\mathcal{U}$ は宛先、$o_r$ は送信元オリジン、$K_r$ は添付される Cookie の集合、$D_r\subseteq\mathcal{D}\times\mathsf{SID}$ はこのリクエストについてすでに保留を起こしたセッションの集合（仕様の deferred device bound session ids）。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 2.2（セッション）</div>
+      <p>セッションは組 $s=(d,\ \mathit{sid},\ u_{\mathrm{ref}},\ \sigma,\ C,\ t_{\exp},\ I)$ である。$d\in\mathcal{D}$ は登録可能ドメイン、$u_{\mathrm{ref}}$ は refresh URL、$\sigma$ はスコープ、$C$ は紐付けた Cookie の集合、$t_{\exp}$ は有効期限、$I$ は allowed refresh initiators。ブラウザの状態 $\mathsf{Store}_t$ はセッションの有限集合である。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 2.3（スコープ）</div>
+      <p>スコープは $\sigma=(o,b,R)$ で、$o$ はオリジン、$b\in\{0,1\}$ は include_site、$R=(\rho_1,\dots,\rho_m)$ はルールの列、$\rho_i=(\tau_i,h_i,p_i)$、$\tau_i\in\{\mathrm{inc},\mathrm{exc}\}$。</p>
+      <p>$$\mathsf{Base}(\sigma,u):\iff\begin{cases}\mathsf{site}(u)=\mathsf{site}(o)&(b=1)\\ \mathsf{origin}(u)=o&(b=0)\end{cases}\qquad \mathsf{Match}_i(u):\iff\mathsf{HostMatch}(h_i,\mathsf{host}(u))\land\mathsf{PathMatch}(p_i,\mathsf{path}(u))$$</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 2.4（ホストのパターン、仕様 8.4 章）</div>
+      <p>$\mathsf{HostMatch}(\texttt{*},h)$ は常に真。$\mathsf{HostMatch}(\texttt{*.}D,h)$ は、空でないラベル列 $x$ によって $h=x.D$ と書けるとき真。それ以外のパターン $D$ では $\mathsf{HostMatch}(D,h):\iff h=D$。</p>
+      <p>したがって $\texttt{*.example.com}$ は $\texttt{a.example.com}$ に当てはまり、$\texttt{example.com}$ には当てはまらない。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 2.5（範囲の判定、仕様 8.2 章）</div>
+      <p>手続き $\mathsf{Scan}(\sigma,u)$ は $i=m,m-1,\dots,1$ の順に調べ、最初に $\mathsf{Match}_i(u)$ が真になった $i$ の $\tau_i$ を返す。どれも真でなければ $\mathrm{inc}$ を返す。</p>
+      <p>$$\mathsf{InScope}(s,u):\iff\mathsf{Base}(\sigma,u)\land u\ne u_{\mathrm{ref}}\land\mathsf{Scan}(\sigma,u)=\mathrm{inc}$$</p>
+    </div>
+
+    <div class="blk lem"><div class="blk-h">補題 2.6（後ろから見ることは最大の添字を取ること）</div>
+      <p>$M(u)=\{\,i\mid\mathsf{Match}_i(u)\,\}$ とする。$M(u)\ne\emptyset$ なら $\mathsf{Scan}(\sigma,u)=\tau_{\max M(u)}$、$M(u)=\emptyset$ なら $\mathsf{Scan}(\sigma,u)=\mathrm{inc}$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$\mathsf{Scan}$ は $i$ を降順に調べ、$M(u)$ の元に初めて出会ったところで止まる。降順で最初に出会う $M(u)$ の元は $\max M(u)$ である。$M(u)=\emptyset$ なら最後まで止まらず $\mathrm{inc}$ を返す。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk thm"><div class="blk-h">命題 2.7（順序に依存しない場合）</div>
+      <p>すべての $i$ で $\tau_i=\tau$（同じ種別）なら、ルール列 $R$ をどう並べ替えても $\mathsf{InScope}$ の値は変わらない。種別が混ざると、変わる場合がある。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>補題 2.6 より、$M(u)\ne\emptyset$ のとき $\mathsf{Scan}=\tau_{\max M(u)}=\tau$、空のとき $\mathrm{inc}$ である。どちらの場合も値は「$M(u)$ が空かどうか」だけで決まり、空かどうかは並べ替えで変わらない。</p>
+      <p>後半は反例で示す。$\rho_1=(\mathrm{inc},\texttt{*},\texttt{/})$、$\rho_2=(\mathrm{exc},\texttt{*},\texttt{/})$ とすると、任意の $u$ で $M(u)=\{1,2\}$ なので $\mathsf{Scan}=\tau_2=\mathrm{exc}$。順序を入れ替えると $\mathrm{inc}$ になる。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 2.8（保留の条件、仕様 8.3・8.5・8.6 章）</div>
+      <p>$\mathsf{Allowed}(s,o_r)$ は、$o_r$ が $o$ と同一サイト（$b=1$）または同一オリジン（$b=0$）であるか、$I$ のいずれかのパターンに当てはまるときに真とする。$\mathsf{Present}(c,K)$ は、$K$ に $c$ と名前と属性が一致する Cookie があるときに真とする。</p>
+      <p>$$\mathsf{Defer}(r,s,t):\iff t\lt t_{\exp}\ \land\ (d,\mathit{sid})\notin D_r\ \land\ \mathsf{InScope}(s,u_r)\ \land\ \mathsf{Allowed}(s,o_r)\ \land\ \exists c\in C.\ \lnot\mathsf{Present}(c,K_r)$$</p>
+      <p>$\mathsf{Defer}(r,s,t)$ が真のとき、ブラウザは $r$ を止め、$D_r\leftarrow D_r\cup\{(d,\mathit{sid})\}$ として $s$ の refresh リクエスト $r'$（宛先 $u_{\mathrm{ref}}$）を送る。</p>
+    </div>
+  </div>
+  <div class="figure">
+    <div class="stage" id="gates" role="img" aria-label="リクエストが 4 つの門（生存、範囲、許可、Cookie の欠落）を順に通り、すべて真なら保留される様子を示す 3D アニメーション"><div class="labels"></div><div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div><div class="hint">ドラッグで回転</div></div>
+    <div class="ctl-grid">
+      <label class="row" for="g-url">リクエストの URL
+        <select id="g-url">
+          <option value="https://example.com/account">https://example.com/account</option>
+          <option value="https://example.com/static/logo.png">https://example.com/static/logo.png</option>
+          <option value="https://cdn.example.com/static/app/main.js">https://cdn.example.com/static/app/main.js</option>
+          <option value="https://example.com/refresh">https://example.com/refresh（u_ref）</option>
+          <option value="https://other.org/page">https://other.org/page（別サイト）</option>
+        </select></label>
+      <label class="check" for="g-alive"><input type="checkbox" id="g-alive" checked>セッションは期限内</label>
+      <label class="check" for="g-allow"><input type="checkbox" id="g-allow" checked>送信元が refresh を起こしてよい</label>
+      <label class="check" for="g-miss"><input type="checkbox" id="g-miss" checked>紐付けた Cookie が欠けている</label>
+    </div>
+    <pre class="g-out" id="g-out"></pre>
+    <p class="figcap">定義 2.8 を門の列にしたものです。スコープは origin https://example.com、include_site = true、ルールは ρ₁ = (inc, *, /)、ρ₂ = (exc, *, /static)、ρ₃ = (inc, cdn.example.com, /static/app)、refresh URL は https://example.com/refresh です。2 番目の門の上のルール列は、補題 2.6 のとおり上（後ろ）から調べられます。</p>
+  </div>
+  <div class="prose">
+
+    <div class="blk thm"><div class="blk-h">定理 2.9（自分の refresh は保留されない）</div>
+      <p>任意のセッション $s$、時刻 $t$、および $u_r=u_{\mathrm{ref}}(s)$ である任意のリクエスト $r$ について、$\mathsf{Defer}(r,s,t)$ は偽である。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$u_r=u_{\mathrm{ref}}$ なので、$\mathsf{InScope}(s,u_r)$ の連言の一つ $u_r\ne u_{\mathrm{ref}}$ が偽になる。したがって $\mathsf{InScope}$ が偽で、$\mathsf{Defer}$ も偽。<span class="qed">∎</span></p>
+    </div>
+
+    <p>定理 2.9 は 1 つのセッションについての主張です。セッションが複数あると、$s_1$ の refresh URL が $s_2$ の範囲に入っている場合、$s_1$ の refresh が $s_2$ によって保留されえます。そこで次の前提を置きます。</p>
+
+    <div class="blk asm"><div class="blk-h">前提 B（保留集合の継承）</div>
+      <p>$r$ の保留によって送られる refresh リクエスト $r'$ は、$D_{r'}=D_r\cup\{(d,\mathit{sid})\}$ を引き継ぐ。仕様がこの継承を定めているかは未確認。</p>
+    </div>
+
+    <div class="blk thm"><div class="blk-h">定理 2.10（保留の連鎖は有限）</div>
+      <p>前提 B のもとで、$r_0$ から始めて「$r_{j}$ の保留によって $r_{j+1}$ が送られる」という連鎖 $r_0,r_1,\dots$ の長さは、$|\mathsf{Store}_t|+1$ 以下である。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$r_j$ が $s$ によって保留されるには $(d_s,\mathit{sid}_s)\notin D_{r_j}$ が必要で（定義 2.8）、前提 B より $D_{r_{j+1}}=D_{r_j}\cup\{(d_s,\mathit{sid}_s)\}$ となる。よって $|D_{r_{j+1}}|=|D_{r_j}|+1$ で、$D_{r_j}$ は $\mathsf{Store}_t$ のセッションの識別子からなる集合なので $|D_{r_j}|\le|\mathsf{Store}_t|$。$|D_{r_0}|\ge 0$ から、保留は高々 $|\mathsf{Store}_t|$ 回しか起きず、連鎖の長さは $|\mathsf{Store}_t|+1$ 以下。<span class="qed">∎</span></p>
+    </div>
+    <p>前提 B がなければ、互いの refresh URL が相手の範囲に入っていて両方の Cookie が欠けている 2 つのセッションの間で、保留が無限に続きえます。</p>
+
+    <details class="ex"><summary><span>演習 1</span>命題 2.7 の反例を具体的にする</summary>
+      <p>実在しそうなドメインとパスを使って、順序を入れ替えると $\mathsf{InScope}$ が変わるルール列を作ってください。</p>
+    </details>
+    <details class="ex"><summary><span>演習 2</span>ホストのパターン</summary>
+      <p>定義 2.4 が仕様 8.4 章の手順と一致することを、仕様の文面から確かめてください。</p>
+    </details>
+  </div>
+</section>
+
+<section id="s3">
+  <h2><span class="sec">§3</span>暗号の部品</h2>
+  <div class="prose">
+    <div class="blk def"><div class="blk-h">定義 3.1（無視できる関数）</div>
+      <p>関数 $f:\mathbb{N}\to\mathbb{R}_{\ge0}$ は、任意の多項式 $p$ に対してある $\lambda_0$ が存在し、$\lambda\ge\lambda_0$ で $f(\lambda)\lt 1/p(\lambda)$ となるとき、無視できるという。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 3.2（署名方式）</div>
+      <p>署名方式は確率的アルゴリズムの組 $\Sigma=(\mathsf{KeyGen},\mathsf{Sign},\mathsf{Verify})$ である。<b>正しい</b>とは、$\mathsf{KeyGen}$ が出力する任意の $(sk,pk)$ と任意の $m$ について $\mathsf{Verify}(pk,m,\mathsf{Sign}(sk,m))=1$ となること。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 3.3（EUF-CMA）</div>
+<pre><code>Game EUF-CMA_Σ(A):
+  (sk, pk) ← KeyGen();  Q ← ∅
+  (m*, π*) ← A^{O}(pk)            // O(m): Q ← Q ∪ {m}; return Sign(sk, m)
+  return [ Verify(pk, m*, π*) = 1  ∧  m* ∉ Q ]</code></pre>
+      <p>$\mathrm{Adv}^{\mathrm{euf\text{-}cma}}_\Sigma(A):=\Pr[\mathrm{EUF\text{-}CMA}_\Sigma(A)=1]$。任意の多項式時間の $A$ についてこれが無視できるとき、$\Sigma$ は EUF-CMA 安全という。</p>
+    </div>
+  </div>
+  <div class="figure">
+    <div class="stage" id="euf" role="img" aria-label="EUF-CMA ゲームで、攻撃者が署名オラクルに問い合わせ、偽造を試みて失敗する様子を示す 3D アニメーション"><div class="labels"></div><div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div><div class="hint">ドラッグで回転</div></div>
+    <p class="figcap">定義 3.3 のゲームです。問い合わせたメッセージは集合 Q に積まれます。勝つには、手前の 2 つのランプ（Verify = 1 と m* ∉ Q）を同時に点けなければなりません。</p>
+  </div>
+  <div class="prose">
+
+    <div class="blk def"><div class="blk-h">定義 3.4（multi-user EUF-CMA）</div>
+<pre><code>Game MU-EUF-CMA_{Σ,N}(A):
+  (sk_i, pk_i) ← KeyGen()  for i = 1..N;  Q ← ∅
+  (i*, m*, π*) ← A^{O}(pk_1, …, pk_N)   // O(i, m): Q ← Q ∪ {(i, m)}; return Sign(sk_i, m)
+  return [ Verify(pk_{i*}, m*, π*) = 1  ∧  (i*, m*) ∉ Q ]</code></pre>
+      <p>$\mathrm{Adv}^{\mathrm{mu\text{-}euf\text{-}cma}}_{\Sigma,N}(A)$ を同様に定める。</p>
+    </div>
+
+    <div class="blk lem"><div class="blk-h">補題 3.5（単一鍵から複数鍵へ）</div>
+      <p>任意の $A$ に対し、$A$ とほぼ同じ計算量の $B$ が存在して $\mathrm{Adv}^{\mathrm{mu\text{-}euf\text{-}cma}}_{\Sigma,N}(A)\le N\cdot\mathrm{Adv}^{\mathrm{euf\text{-}cma}}_\Sigma(B)$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$B$ は $pk$ と署名オラクルを受け取る。$j\in\{1,\dots,N\}$ を一様に選び、$pk_j:=pk$ とし、$i\ne j$ については自分で $(sk_i,pk_i)\leftarrow\mathsf{KeyGen}()$ を作る。$A$ のオラクル問い合わせ $(i,m)$ には、$i=j$ なら自分のオラクルへ転送し、$i\ne j$ なら $sk_i$ で署名して答える。$A$ が $(i^*,m^*,\pi^*)$ を出力したら $(m^*,\pi^*)$ を出力する。</p>
+      <p>$A$ の見る分布は本物のゲームと同一で、$j$ は $A$ の見るものと独立である。$A$ が勝ち、かつ $i^*=j$ なら、$(j,m^*)\notin Q$ より $m^*$ は $B$ のオラクルに問い合わされておらず、$B$ が勝つ。$\Pr[i^*=j\mid A\ \text{が勝つ}]=1/N$ なので、$\mathrm{Adv}^{\mathrm{euf\text{-}cma}}_\Sigma(B)\ge\mathrm{Adv}^{\mathrm{mu\text{-}euf\text{-}cma}}_{\Sigma,N}(A)/N$。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 3.6（ECDSA）</div>
+      <p>素数 $p$ 上の曲線 $E:y^2=x^3-3x+b$、位数が素数 $n$ の基点 $G$、ハッシュ $H$ を固定し、$e=H(m)$ を $\mathbb{Z}_n$ の元とみなす。</p>
+      <ul>
+        <li>$\mathsf{KeyGen}$：$d\xleftarrow{\$}\mathbb{Z}_n^*$、$Q=dG$。$sk=d$、$pk=Q$</li>
+        <li>$\mathsf{Sign}(d,m)$：$k\xleftarrow{\$}\mathbb{Z}_n^*$、$R=kG$、$r=x(R)\bmod n$、$s=k^{-1}(e+rd)\bmod n$。$r=0$ または $s=0$ ならやり直す。出力は $(r,s)$</li>
+        <li>$\mathsf{Verify}(Q,m,(r,s))$：$r,s\in\mathbb{Z}_n^*$ を確かめ、$w=s^{-1}$、$u_1=ew$、$u_2=rw$、$X=u_1G+u_2Q$ とし、$X\ne\mathcal{O}$ かつ $x(X)\bmod n=r$ なら 1</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="figure split">
+    <div class="stage" id="torus" role="img" aria-label="有限体上の楕円曲線の点をトーラス上に並べ、G の倍数をたどる 3D アニメーション">
+      <div class="labels"></div>
+      <div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div>
+      <div class="hint">ドラッグで回転</div>
+    </div>
+    <div class="panel">
+      <div class="tabs" id="torus-tabs" role="group" aria-label="実験を選ぶ">
+        <button type="button" data-mode="dlp" aria-pressed="true">離散対数</button>
+        <button type="button" data-mode="verify" aria-pressed="false">署名と検証（定理 3.7）</button>
+        <button type="button" data-mode="reuse" aria-pressed="false">k の再利用（定理 3.8）</button>
+      </div>
+      <p>$x$ も $y$ も mod $p$ で一周するので、$\mathbb{F}_p$ 上の点は自然にトーラスの上に並びます。曲線は <code id="c-eq"></code>、点の数は無限遠点を含めて <b id="c-n"></b> 個（素数）で、どの点も生成元です。</p>
+      <div id="pane-dlp" class="panel">
+        <p>公開鍵 $Q=dG$（青緑）だけが見えている状態で、$G, 2G, 3G, \dots$ と順に試して $d$ を探します。点が予測できない順に跳ぶので、途中で近道ができません。</p>
+        <dl class="readout">
+          <dt>試行</dt><dd id="t-k">–</dd>
+          <dt>kG</dt><dd id="t-pt">–</dd>
+          <dt>Q</dt><dd id="t-q">–</dd>
+          <dt>状態</dt><dd id="t-st">–</dd>
+        </dl>
+        <label class="row" for="d-range">秘密鍵 d を選ぶ（3 つのタブで共通）：<b id="d-val"></b>
+          <input type="range" id="d-range" min="2" max="90" value="37">
+        </label>
+        <div class="ctrl"><button type="button" id="d-go">この d で探索する</button></div>
+        <p class="cap-text">P-256 では $n \approx 2^{256}$ で、知られている最良の一般的な方法（Pollard の ρ 法）でも約 $2^{128}$ 回の群演算が必要です。</p>
+      </div>
+      <div id="pane-verify" class="panel" hidden>
+        <p>$u_1G$（銅）と $u_2Q$（青緑）を足すと、署名のときの $R=kG$（琥珀）にちょうど戻ります。これが定理 3.7 の証明の等式 $u_1G+u_2Q=w(e+rd)G=kG$ です。</p>
+        <dl class="readout" id="v-out"></dl>
+        <div class="ctrl"><button type="button" id="v-new">別の k で署名する</button></div>
+      </div>
+      <div id="pane-reuse" class="panel" hidden>
+        <p>同じ $k$ で 2 つのメッセージに署名すると、どちらも同じ $R$ を指します（赤い 2 本の弧）。公開されている値だけから、定理 3.8 の式で $k$ と $d$ が計算できてしまいます。</p>
+        <dl class="readout" id="r-out"></dl>
+        <div class="ctrl"><button type="button" id="r-new">別の k で試す</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <div class="blk thm"><div class="blk-h">定理 3.7（ECDSA の正しさ）</div>
+      <p>定義 3.6 の ECDSA は正しい。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$(r,s)=\mathsf{Sign}(d,m)$ とする。やり直しの条件から $r,s\in\mathbb{Z}_n^*$。$s\equiv k^{-1}(e+rd)$ より $e+rd\equiv sk\pmod n$。$G$ の位数は $n$ なので、スカラーは mod $n$ で扱ってよく、</p>
+      <p>$$X=u_1G+u_2Q=(ew)G+(rw)(dG)=w(e+rd)G=w\,sk\,G=kG=R$$</p>
+      <p>$k\in\mathbb{Z}_n^*$ なので $R\ne\mathcal{O}$。よって $X\ne\mathcal{O}$ かつ $x(X)\bmod n=x(R)\bmod n=r$ で、検証は 1 を返す。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk thm"><div class="blk-h">定理 3.8（$k$ を再利用すると秘密鍵が漏れる）</div>
+      <p>同じ $d$ と同じ $k$ で $m_1,m_2$ に署名した結果を $(r_1,s_1),(r_2,s_2)$ とし、$e_1\not\equiv e_2\pmod n$ とする。このとき $r_1=r_2=:r$、$s_1\not\equiv s_2$ であり、</p>
+      <p>$$k\equiv\frac{e_1-e_2}{s_1-s_2},\qquad d\equiv\frac{s_1k-e_1}{r}\pmod n$$</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$r_i=x(kG)\bmod n$ は $k$ だけで決まるので $r_1=r_2=r$。$s_ik\equiv e_i+rd$ $(i=1,2)$ を引くと $(s_1-s_2)k\equiv e_1-e_2$。右辺は 0 でなく $k$ は可逆なので $s_1\not\equiv s_2$ で、両辺を $s_1-s_2$ で割れば $k$ の式を得る。次に $s_1k\equiv e_1+rd$ で、$r\ne0$ から $d\equiv(s_1k-e_1)r^{-1}$。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 3.9（Proof JWT のメッセージ）</div>
+      <p>署名されるメッセージは $m=\mathsf{b64u}(\mathit{header})\,\|\,\texttt{.}\,\|\,\mathsf{b64u}(\mathit{payload})$。$\mathit{header}$ は <code>typ: "dbsc+jwt"</code> を含む。部分関数 $\mathsf{jti}(m)$ は、$m$ を解析して得られる <code>jti</code> の値を返す。</p>
+    </div>
+    <div class="blk asm"><div class="blk-h">前提 J（一意な解析）</div>
+      <p>$\mathsf{jti}$ は関数である。つまり各 $m$ に対して <code>jti</code> の値は高々 1 つに決まる（重複キーなどで解釈が分かれない）。</p>
+    </div>
+    <p><code>typ</code> はドメイン分離の役割を持ちます。同じ鍵が別の用途で署名したメッセージは $\texttt{typ}$ が異なるので、DBSC の証明として受理されません。</p>
+
+    <details class="ex"><summary><span>演習 3</span>定理 3.8 の仮定を外す</summary>
+      <p>$e_1\equiv e_2\pmod n$ のときは何が起きるか。また $r=0$ が署名でやり直し条件になっている理由を、定理 3.8 の証明と関係づけて説明してください。</p>
+    </details>
+  </div>
+</section>
+
+<section id="s4">
+  <h2><span class="sec">§4</span>安全性の定理</h2>
+  <div class="prose">
+    <p>サーバーと攻撃者を定義し、前提を述べ、3 つの補題から主定理を示します。</p>
+
+    <div class="blk def"><div class="blk-h">定義 4.1（時刻）</div>
+      <p>時刻は $t\in\mathbb{R}_{\ge0}$ で、すべての判定はサーバーの時計で行う。時計のずれは扱わない（§8）。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 4.2（Cookie 方式）</div>
+      <p>Cookie 方式は $(\mathsf{Issue},\mathsf{Valid})$ で、$\mathsf{Issue}(\mathit{sid},t)$ は値 $\kappa$ を返し、$\mathsf{Valid}(\kappa)$ は $(\mathit{sid},t_{\mathrm{iss}})$ または $\bot$ を返す。発行された $\kappa$ について $\mathsf{Valid}(\kappa)=(\mathit{sid},t)$ となる。$\mathrm{Adv}^{\mathrm{forge}}_{\mathrm{cookie}}(A)$ は、$\mathsf{Issue}$ のオラクルを使える $A$ が、一度も発行されていない $\kappa$ で $\mathsf{Valid}(\kappa)\ne\bot$ となるものを出力する確率。</p>
+      <p>サーバー側の表で管理する乱数トークンなら、この値は 0 である。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 4.3（サーバー）</div>
+      <p>サーバーは表 $\mathsf{Keys}:\mathit{sid}\mapsto pk$ と $\mathsf{Ch}:c\mapsto(\mathit{sid},t_c,\mathit{used})$ を持ち、パラメータ $\lambda,T,\Delta_c$ と署名方式 $\Sigma$ を固定して、次の規則だけに従う。</p>
+      <ul>
+        <li><b>R1 登録。</b>一次認証（パスワードやパスキー）に成功した要求に対してだけ、新しい $\mathit{sid}$ について $\mathsf{Keys}[\mathit{sid}]\leftarrow pk$ とし、$\mathsf{Issue}(\mathit{sid},t)$ を返す</li>
+        <li><b>R2 challenge。</b>$\mathit{sid}$ について $c\xleftarrow{\$}\{0,1\}^\lambda$ を、それまでのすべてと独立に選び、$\mathsf{Ch}[c]\leftarrow(\mathit{sid},t,0)$ として $c$ を返す</li>
+        <li><b>R3 refresh。</b>時刻 $t$ の要求 $(\mathit{sid},m,\pi)$ を、$c=\mathsf{jti}(m)$ について $\mathsf{Ch}[c]=(\mathit{sid},t_c,0)$、$t-t_c\le\Delta_c$、$\mathsf{Verify}_\Sigma(\mathsf{Keys}[\mathit{sid}],m,\pi)=1$ がすべて成り立つときだけ受理する。受理したら $\mathsf{Ch}[c]$ の $\mathit{used}$ を 1 にし、$\mathsf{Issue}(\mathit{sid},t)$ を返す</li>
+        <li><b>R4 アクセス。</b>時刻 $t$ に Cookie $\kappa$ を持つ要求は、$\mathsf{Valid}(\kappa)=(\mathit{sid},t_{\mathrm{iss}})$ かつ $t-t_{\mathrm{iss}}\le T$ のときだけ、$\mathit{sid}$ として受理する</li>
+      </ul>
+      <p>Cookie を発行する規則は R1 と R3 だけである。</p>
+    </div>
+
+    <div class="blk def"><div class="blk-h">定義 4.4（攻撃者と勝利条件）</div>
+      <p>被害者のセッションの集合を $S_V$、全セッション数を $N$ とする。攻撃者 $A$ は多項式時間のアルゴリズムで、次のことができる。</p>
+      <ul>
+        <li>侵害期間 $[t_a,t_b]$ の間：被害者の端末上の Cookie と通信をすべて読み書きでき、各 $\mathit{sid}\in S_V$ について署名オラクル $\mathcal{O}_{\mathit{sid}}(m)=\mathsf{Sign}(sk_{\mathit{sid}},m)$ を呼べる。問い合わせた組の集合を $Q$、回数を $q_s$ とする</li>
+        <li>いつでも：サーバーに任意の要求を送れる</li>
+      </ul>
+      <p>発行された challenge の総数を $q_c$ とする。事象 $\mathsf{Win}$ を「ある時刻 $t\gt t_b+\Delta_c+T$ に、$A$ が送った要求が R4 によってある $\mathit{sid}\in S_V$ として受理される」と定める。</p>
+    </div>
+
+    <div class="blk asm"><div class="blk-h">前提 A1〜A8</div>
+      <ul>
+        <li><b>A1 鍵は取り出せない。</b>$A$ が $sk_{\mathit{sid}}$ に触れられるのは、定義 4.4 の署名オラクルを通してだけである</li>
+        <li><b>A2 登録時は安全。</b>各 $\mathit{sid}\in S_V$ について、$\mathsf{Keys}[\mathit{sid}]$ は $\mathsf{KeyGen}$ で正しく作られた被害者の $pk$ である</li>
+        <li><b>A3 署名が安全。</b>$\Sigma$ は multi-user EUF-CMA 安全（補題 3.5 により、EUF-CMA 安全なら損失 $N$ でこれが従う）</li>
+        <li><b>A4 Cookie。</b>定義 4.2 の Cookie 方式を使い、期限は R4 のとおりサーバーが判定する。<code>Max-Age</code> には頼らない</li>
+        <li><b>A5 一次認証。</b>$A$ は被害者の一次認証を通過できない</li>
+        <li><b>A6 アルゴリズムの固定。</b>R3 の $\mathsf{Verify}_\Sigma$ は登録時に決まった $\Sigma$ で、JWT ヘッダの <code>alg</code> では変わらない。$\Sigma$ は <code>none</code> ではない</li>
+        <li><b>A7 資格情報。</b>被害者として受理される方法は R4 だけで、R4 で使える資格情報は Cookie 方式が発行したものだけである</li>
+        <li><b>A8 通信路。</b>侵害期間の外では、$A$ は被害者とサーバーの間の通信を読めない（TLS）</li>
+      </ul>
+      <p>あわせて前提 J（定義 3.9）を置く。</p>
+    </div>
+    <p class="note">改訂：最初の版では A4〜A8 が抜けていて、定理は成り立っていませんでした。たとえばサーバーが期限を確かめなければ、盗んだ Cookie は無期限に使えます。</p>
+
+    <div class="blk lem"><div class="blk-h">補題 4.5（Cookie の出どころ）</div>
+      <p>$\mathsf{Win}$ が起き、その要求の Cookie $\kappa$ が発行済みであるとする。このとき $\kappa$ は、時刻 $t_{\mathrm{iss}}\gt t_b+\Delta_c$ に、$A$ 自身が送った R3 の要求への応答として発行されている。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>R4 より $\mathsf{Valid}(\kappa)=(\mathit{sid},t_{\mathrm{iss}})$、$t-t_{\mathrm{iss}}\le T$ なので $t_{\mathrm{iss}}\ge t-T\gt t_b+\Delta_c$。$A$ が $\kappa$ を得る経路は (a) 被害者の端末から読む、(b) 通信路で見る、(c) 自分の要求への応答として受け取る、のいずれかである。$\kappa$ は $t_b$ より後に作られたので、侵害期間中の (a) はありえない。(b) は A8 で除かれる。よって (c)。発行規則は R1 と R3 だけで、R1 には一次認証が要り A5 で除かれる。したがって R3 である。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk lem"><div class="blk-h">補題 4.6（challenge の新しさ）</div>
+      <p>R3 が時刻 $t_{\mathrm{iss}}$ に challenge $c^*$ で要求を受理したなら、$c^*$ の発行時刻 $t_c$ は $t_c\ge t_{\mathrm{iss}}-\Delta_c$ を満たす。特に $t_{\mathrm{iss}}\gt t_b+\Delta_c$ なら $t_c\gt t_b$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>R3 の受理条件 $t_{\mathrm{iss}}-t_c\le\Delta_c$ を移項すればよい。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk lem"><div class="blk-h">補題 4.7（challenge は予測できない）</div>
+      <p>事象 $\mathsf{Guess}$ を「ある問い合わせ $(\mathit{sid},m)\in Q$ と、$t_b$ より後に発行されたある challenge $c$ について $\mathsf{jti}(m)=c$」と定める。このとき $\Pr[\mathsf{Guess}]\le q_sq_c/2^\lambda$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>問い合わせはすべて $t_b$ 以前に行われ、$t_b$ より後の challenge $c$ は R2 によってそれまでのすべてと独立に一様に選ばれる。前提 J より $\mathsf{jti}(m)$ は高々 1 つの値なので、固定した組 $(m,c)$ について $\Pr[\mathsf{jti}(m)=c]\le2^{-\lambda}$。組の数は $q_sq_c$ 以下なので、和集合の上界より主張を得る。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk thm"><div class="blk-h">定理 4.8（被害期間の上限）</div>
+      <p>A1〜A8 と前提 J のもとで、任意の攻撃者 $A$ に対し、$A$ とほぼ同じ計算量の $B,B'$ が存在して</p>
+      <p>$$\Pr[\mathsf{Win}]\le\mathrm{Adv}^{\mathrm{mu\text{-}euf\text{-}cma}}_{\Sigma,N}(B)+\mathrm{Adv}^{\mathrm{forge}}_{\mathrm{cookie}}(B')+\frac{q_s\,q_c}{2^\lambda}$$</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$\mathsf{Win}$ を 3 つの場合に分ける。</p>
+      <p><b>場合 F：</b>受理された $\kappa$ が一度も発行されていない。$B'$ は Cookie 方式以外（鍵、challenge、署名オラクル）をすべて自分で作ってサーバーと被害者を再現し、Cookie の発行には自分の $\mathsf{Issue}$ オラクルを使う。再現は完全で、$A$ が出した $\kappa$ をそのまま出力すれば偽造になる。よって $\Pr[\mathsf{Win}\land F]\le\mathrm{Adv}^{\mathrm{forge}}_{\mathrm{cookie}}(B')$。</p>
+      <p><b>F でない場合：</b>補題 4.5 より、$\kappa$ は時刻 $t_{\mathrm{iss}}\gt t_b+\Delta_c$ に $A$ の R3 要求 $(\mathit{sid},m^*,\pi^*)$ への応答として発行され、$c^*=\mathsf{jti}(m^*)$ について補題 4.6 から $t_c\gt t_b$。さらに 2 つに分ける。</p>
+      <p><b>場合 E1：</b>$(\mathit{sid},m^*)\in Q$。このとき $m^*$ は $t_b$ 以前に問い合わされ、$\mathsf{jti}(m^*)=c^*$ で $c^*$ は $t_b$ より後に発行されている。これは $\mathsf{Guess}$ なので、補題 4.7 より確率は $q_sq_c/2^\lambda$ 以下。</p>
+      <p><b>場合 E2：</b>$(\mathit{sid},m^*)\notin Q$。$B$ は MU-EUF-CMA で $N$ 本の公開鍵を受け取り、A2 のとおりそれを各セッションの登録鍵として置く。challenge と Cookie は自分で作ってサーバーを再現し、$A$ の問い合わせ $\mathcal{O}_{\mathit{sid}}(m)$ は自分のオラクル $(\mathit{sid},m)$ へ転送する。A1 より、$A$ が鍵に触れる手段はこれだけなので再現は完全である。R3 の受理条件と A6 から $\mathsf{Verify}_\Sigma(pk_{\mathit{sid}},m^*,\pi^*)=1$ で、$(\mathit{sid},m^*)\notin Q$ なので、$(\mathit{sid},m^*,\pi^*)$ は勝ちとなる出力である。よって $\Pr[\mathsf{Win}\land\lnot F\land E2]\le\mathrm{Adv}^{\mathrm{mu\text{-}euf\text{-}cma}}_{\Sigma,N}(B)$。</p>
+      <p>3 つの場合は $\mathsf{Win}$ を覆うので、確率を足して主張を得る。<span class="qed">∎</span></p>
+    </div>
+  </div>
+  <div class="figure">
+    <div class="stage" id="tree" role="img" aria-label="定理 4.8 の証明の場合分けを木として示し、確率の粒が 3 つの器に分かれて落ちる 3D アニメーション"><div class="labels"></div><div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div><div class="hint">ドラッグで回転</div></div>
+    <p class="figcap">定理 4.8 の証明の構造です。事象 Win は F、E1、E2 のどれかに必ず落ち、それぞれの器の大きさが不等式の各項で抑えられます。枝の注記は、その分岐で使う補題と前提です。器の高さは模式的なもので、実際の値の比ではありません。</p>
+  </div>
+  <div class="prose">
+
+    <div class="blk thm"><div class="blk-h">系 4.9</div>
+      <p>$\Sigma$ が EUF-CMA 安全で、Cookie 方式が偽造不能で、$N,q_s,q_c$ が多項式なら、$\Pr[\mathsf{Win}]$ は無視できる。具体的には $\Pr[\mathsf{Win}]\le N\cdot\mathrm{Adv}^{\mathrm{euf\text{-}cma}}_\Sigma(B'')+\mathrm{Adv}^{\mathrm{forge}}_{\mathrm{cookie}}(B')+q_sq_c/2^\lambda$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>定理 4.8 に補題 3.5 を代入する。無視できる関数の多項式倍と和は無視できる。<span class="qed">∎</span></p>
+    </div>
+  </div>
+
+  <div class="figure">
+    <div class="eyebrow" style="margin-bottom:.5rem">実験：被害期間の上限を動かす（定理 4.8）</div>
+    <div class="stage" id="win3" role="img" aria-label="時間軸に沿って、侵害期間、被害者の Cookie、攻撃者の最悪の場合の連鎖と、上限の壁を示す 3D 図"><div class="labels"></div><div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div><div class="hint">ドラッグで回転</div></div>
+    <div class="win-ctl">
+      <label class="row" for="in-T">Cookie の寿命 T：<b><span id="v-T"></span> 分</b><input type="range" id="in-T" min="1" max="30" value="10"></label>
+      <label class="row" for="in-D">challenge の有効期間 Δc：<b><span id="v-D"></span> 分</b><input type="range" id="in-D" min="0" max="30" value="5"></label>
+      <label class="check" for="in-nc"><input type="checkbox" id="in-nc">challenge を要求せずに Cookie を再発行する実装</label>
+      <label class="check" for="in-ce"><input type="checkbox" id="in-ce">Cookie の期限をブラウザ（Max-Age）任せにする実装</label>
+    </div>
+    <div class="win-out" id="win-out" aria-live="polite"></div>
+  </div>
+
+  <div class="prose">
+    <h3>前提が破れたときに起きること</h3>
+    <div class="tbl"><table>
+      <tr><th>前提・規則</th><th>破れると</th><th>仕様との対応</th></tr>
+      <tr><td>R4 / A4 期限をサーバーで判定</td><td>攻撃者は <code>Max-Age</code> を無視して、盗んだ Cookie を使い続けられる（補題 4.5 の最初の不等式が崩れる）</td><td>仕様の範囲外。実装者の責任</td></tr>
+      <tr><td>A5 登録に一次認証</td><td>盗んだ Cookie が有効な間に攻撃者の鍵を登録され、被害が永続する（補題 4.5 の R1 の除外が崩れる）</td><td>登録ヘッダの <code>authorization</code> に関係</td></tr>
+      <tr><td>A6 アルゴリズムの固定</td><td><code>none</code> なら紐付けがない。<code>alg</code> を JWT から信じると algorithm confusion の余地が出る（場合 E2 の帰着が崩れる）</td><td>仕様は <code>none</code> を許している</td></tr>
+      <tr><td>A7 資格情報</td><td>紐付けていない Cookie やトークンを盗めば DBSC を迂回できる</td><td><code>credentials</code> の設計</td></tr>
+      <tr><td>R3 challenge を毎回要求</td><td>仕様は「challenge を求めなかった場合も Cookie を発行してよい」と読める。そうすると <code>Sec-Secure-Session-Id</code> だけで更新できる</td><td>サーバー実装者の責任</td></tr>
+      <tr><td>R3 使い捨て</td><td>使用済みの $c$ を再利用できる（リプレイ）</td><td>5 章「古い challenge は拒否」</td></tr>
+      <tr><td>R3 $\Delta_c$ が小さい</td><td>上限が $t_b+\Delta_c+T$ まで伸びる。先にもらう cached challenge も同じ</td><td>5 章「新しい challenge の寿命は短く」</td></tr>
+      <tr><td>R3 セッションとの照合</td><td>JWT に sid は入らない。$\mathsf{Ch}[c]$ の sid を照合しないと、別セッションの challenge や署名を流用されうる（演習 4）</td><td>実装者の責任</td></tr>
+      <tr><td>R2 $\lambda$ が十分大きい</td><td>補題 4.7 の上界が大きくなる</td><td>長さは未規定。128 ビット以上が目安</td></tr>
+    </table></div>
+
+    <h3>登録は TOFU</h3>
+    <p>A2 は証明していない前提です。登録時の $pk$ は自分自身で署名されるだけなので、「その鍵がハードウェアの中にある」ことは示せません。企業向け拡張の <b>DBSC(E)</b> は、端末の鍵からの連鎖（device key chaining）でこの命題に根拠を与えようとするものです。</p>
+
+    <details class="ex"><summary><span>演習 4</span>セッションの取り違え</summary>
+      <p>R3 から「$\mathsf{Ch}[c]$ の sid が要求の sid と一致する」という条件を外し、検証鍵を $\mathsf{Ch}[c]$ の sid から、発行する Cookie の sid を要求から決める実装を考えます。攻撃者が自分の正規のセッション $\mathit{sid}_A$ と鍵 $sk_A$ を持つとき、被害者のセッション $\mathit{sid}_V$ の Cookie を得る手順を組み立て、定理 4.8 の証明のどこが崩れるか指摘してください。</p>
+      <p class="hintbody">ヒント：場合 E2 では「検証が通った鍵」と「Cookie が発行された sid」が同じであることを使っている。</p>
+    </details>
+  </div>
+</section>
+
+<section id="s5">
+  <h2><span class="sec">§5</span>プライバシー</h2>
+  <div class="prose">
+    <div class="blk def"><div class="blk-h">定義 5.1（鍵のリンク不能性）</div>
+<pre><code>Game LINK(A):
+  β ← {0,1}
+  β = 1:  端末 D で 2 つのセッションを登録し、その公開鍵を (pk_1, pk_2) とする
+  β = 0:  別々の端末 D, D' で 1 つずつ登録し、その公開鍵を (pk_1, pk_2) とする
+  β' ← A(pk_1, pk_2);   return [β' = β]</code></pre>
+      <p>$\mathrm{Adv}^{\mathrm{link}}(A):=\bigl|\Pr[\beta'=1\mid\beta=1]-\Pr[\beta'=1\mid\beta=0]\bigr|$。</p>
+    </div>
+    <div class="blk asm"><div class="blk-h">前提 P1（独立な鍵生成）</div>
+      <p>端末はセッションごとに、端末の識別情報やほかの鍵と独立な新しい乱数で $\mathsf{KeyGen}$ を実行する。</p>
+    </div>
+    <div class="blk thm"><div class="blk-h">定理 5.2</div>
+      <p>前提 P1 のもとで、計算能力に制限のない任意の $A$ について $\mathrm{Adv}^{\mathrm{link}}(A)=0$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>P1 より、$\beta=1$ でも $\beta=0$ でも $(pk_1,pk_2)$ は $\mathsf{KeyGen}$ の公開鍵の分布 $\mathcal{K}$ からの独立な 2 標本で、分布はどちらも $\mathcal{K}\times\mathcal{K}$ である。$A$ の出力は入力の（確率的な）関数なので、$\beta'$ の分布も $\beta$ によらず同じになり、差は 0。<span class="qed">∎</span></p>
+    </div>
+    <p>これは鍵だけを見た場合の結果です。アルゴリズムの選択や署名の遅さなどの副次的な情報はモデルの外にあり（§8）、TPM の証明書チェーンを送らない設計はそれを減らすためのものです。仕様は、他のサイトデータを消すときにセッションと鍵も消すことを MUST としています。</p>
+
+    <div class="blk def"><div class="blk-h">定義 5.3（統計的距離）</div>
+      <p>有限集合（または可算集合）$\Omega$ 上の分布 $P_0,P_1$ について $\Delta(P_0,P_1):=\max_{S\subseteq\Omega}|P_1(S)-P_0(S)|=\tfrac12\sum_{x}|P_1(x)-P_0(x)|$。</p>
+    </div>
+    <div class="blk lem"><div class="blk-h">補題 5.4</div>
+      <p>任意の（確率的な）判定 $A:\Omega\to\{0,1\}$ について $\bigl|\Pr[A(X_1)=1]-\Pr[A(X_0)=1]\bigr|\le\Delta(P_0,P_1)$。ここで $X_\ell\sim P_\ell$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$A$ が決定的なら $S=\{x\mid A(x)=1\}$ として差は $|P_1(S)-P_0(S)|\le\Delta$。確率的な $A$ は乱数 $\rho$ を固定すると決定的になり、差は $\rho$ についての平均なので、やはり $\Delta$ 以下。<span class="qed">∎</span></p>
+    </div>
+
+    <div class="blk asm"><div class="blk-h">前提 P2（応答時間のモデル）</div>
+      <p>攻撃者のサイトから送られたクロスサイトのリクエストの応答時間を $X$、ログイン状態を $L\in\{0,1\}$、そのリクエストで refresh が起きる事象を $\mathsf{Ref}$ とする。$L=0$ なら $\mathsf{Ref}$ は起きず、$X$ の条件付き分布 $X\mid(L=\ell,\lnot\mathsf{Ref})$ は $\ell$ によらない。</p>
+    </div>
+    <div class="blk thm"><div class="blk-h">定理 5.5（refresh の許可確認がタイミング漏れを防ぐ）</div>
+      <p>前提 P2 のもとで、攻撃者のオリジン $o_r$ について $\mathsf{Allowed}(s,o_r)$ が偽であり、ブラウザが定義 2.8 をリクエストの送信前に判定するなら、任意の判定 $A$ について $\bigl|\Pr[A(X)=1\mid L=1]-\Pr[A(X)=1\mid L=0]\bigr|=0$。</p>
+    </div>
+    <div class="proof">
+      <p><b>証明。</b>$\mathsf{Allowed}$ が偽なので、定義 2.8 より $\mathsf{Defer}$ は偽で、refresh は起きない。よって $L=1$ でも $\mathsf{Ref}$ は起きず、$X\mid L=1$ は $X\mid(L=1,\lnot\mathsf{Ref})$ と同じ分布。P2 よりこれは $X\mid(L=0,\lnot\mathsf{Ref})=X\mid L=0$ と同じ分布である。分布が等しいので $\Delta=0$ で、補題 5.4 から主張を得る。<span class="qed">∎</span></p>
+    </div>
+    <p>確認がなければ、$L=1$ のときだけ refresh が起きて応答が数百ミリ秒遅れるので、$\Delta$ はほぼ 1 になります。</p>
+  </div>
+  <div class="figure">
+    <div class="tabs" id="priv-tabs" role="group" aria-label="実験を選ぶ" style="margin-bottom:.7rem">
+      <button type="button" data-pm="link" aria-pressed="true">鍵のリンク不能性（定理 5.2）</button>
+      <button type="button" data-pm="time" aria-pressed="false">タイミング（定理 5.5）</button>
+    </div>
+    <div class="stage" id="priv" role="img" aria-label="同じ端末と別の端末から出る公開鍵の分布、およびログイン状態ごとの応答時間の分布を示す 3D 図"><div class="labels"></div><div class="fallback">この環境では WebGL が使えないため 3D を表示できません。</div><div class="hint">ドラッグで回転</div></div>
+    <div id="pv-time-ctl" class="ctl-grid" hidden>
+      <label class="check" for="pv-check"><input type="checkbox" id="pv-check" checked>refresh の許可を送信前に確認する（allowed_refresh_initiators）</label>
+    </div>
+    <p class="win-out" id="pv-out" aria-live="polite"></p>
+  </div>
+  <div class="prose">
+
+    <h3>WebAuthn を使わなかった理由（仕様 4.1 章）</h3>
+    <p>WebAuthn の資格情報は長く使い続けるもので、サイトデータを消しても消えません。前提 P1 や「サイトデータと一緒に消える」という要件と性質が合わない、という判断です。</p>
+  </div>
+</section>
+
+<section id="s6">
+  <h2><span class="sec">§6</span>レベル感</h2>
+  <div class="prose">
+    <h3>情報系の学習段階で見ると</h3>
+    <div class="tbl"><table>
+      <tr><th>部分</th><th>目安</th><th>必要な前提</th></tr>
+      <tr><td>§2 形式化</td><td><span class="lv l1">学部 1〜2 年</span></td><td>集合、関数、論理式</td></tr>
+      <tr><td>§3 ECDSA の計算</td><td><span class="lv l2">学部 2〜3 年</span></td><td>剰余演算、逆元、群。楕円曲線は「足し算ができる群」として扱えば十分</td></tr>
+      <tr><td>§3 EUF-CMA</td><td><span class="lv l3">学部 3〜4 年</span></td><td>確率、計算量の考え方</td></tr>
+      <tr><td>§4〜§5 帰着と区別不能性</td><td><span class="lv l3">修士 1 年</span></td><td>§3 を一通り理解していること</td></tr>
+      <tr><td>形式検証（Tamarin など）</td><td><span class="lv l4">修士〜研究</span></td><td>§4 に加えてツールの使い方</td></tr>
+    </table></div>
+
+    <h3>数学として見ると</h3>
+    <p>道具そのものは数学科の学部 1〜2 年の範囲です（群、剰余、有限の確率、統計的距離）。例外は楕円曲線の群法則の結合法則の証明で、これを厳密にやると射影幾何や代数幾何が必要になります。DBSC の理解には「そういう群がある」と認めれば足ります。</p>
+    <p>暗号の証明が難しく感じられるのは数学の深さよりも考え方の独特さのためです。攻撃者を一般のアルゴリズムとして扱い、「攻撃が成功するならそれを使って署名を偽造できる」という帰着で示す発想は、数学科の講義には普通出てきません。</p>
+
+    <h3>一から実装できるエンジニア</h3>
+    <div class="tbl"><table>
+      <tr><th>範囲</th><th>目安</th><th>難しいところ</th></tr>
+      <tr><td>サーバー側（署名検証はライブラリ）</td><td><span class="lv l2">中堅〜シニア</span></td><td>動かすのは数日。challenge の管理、セッションとの紐付け、同時 refresh の競合、タイミング漏れ対策を全部正しくやれればシニア相当</td></tr>
+      <tr><td>検証用のクライアント</td><td><span class="lv l1">中堅</span></td><td>仕様の精読と Structured Fields の構文解析</td></tr>
+      <tr><td>実ブラウザへの実装</td><td><span class="lv l4">ブラウザベンダーのシニア〜スタッフ</span></td><td>通信処理へのリクエスト保留の組み込み、Cookie や Fetch との整合、OS ごとの鍵の保管、TPM の遅さ</td></tr>
+      <tr><td>ECDSA の自作</td><td><span class="lv l3">学習なら学部生 / 本番は専門家</span></td><td>定数時間の実装とサイドチャネル対策。本番では自作しない</td></tr>
+      <tr><td>仕様の設計</td><td><span class="lv l4">スタッフ以上＋研究</span></td><td>脅威モデル、プライバシー、既存の Web との互換性の両立</td></tr>
+    </table></div>
+    <p>実装に要る数学は §2 と「暗号の部品を正しい前提で使うこと」くらいです。ただ §4 の水準で理解していると、ある検査を省いたときに定理のどの前提が崩れるかを自分で判断できます。中堅とシニアの差は主にここに出ます。</p>
+  </div>
+</section>
+
+<section id="s7">
+  <h2><span class="sec">§7</span>学習の進め方</h2>
+  <div class="prose">
+    <div class="tbl"><table>
+      <tr><th>段階</th><th>内容</th><th>教材</th></tr>
+      <tr><td>1</td><td>群、有限体、楕円曲線の演算</td><td>Washington <i>Elliptic Curves</i>、Silverman–Tate</td></tr>
+      <tr><td>2</td><td>ゲームによる安全性の定義、帰着、無視できる関数</td><td>Katz–Lindell、Boneh–Shoup（無料公開）</td></tr>
+      <tr><td>3</td><td>ECDSA の厳密な定義</td><td>FIPS 186-5、SEC 1 v2</td></tr>
+      <tr><td>4</td><td>JOSE の書式</td><td>RFC 7515 / 7517 / 7518 / 7519 / 7638</td></tr>
+      <tr><td>5</td><td>HTTP の文法</td><td>RFC 9651（Structured Fields）、RFC 6265bis（Cookie）</td></tr>
+      <tr><td>6</td><td>先行技術との比較</td><td>RFC 9449（DPoP）、RFC 8471–8473（Token Binding）</td></tr>
+      <tr><td>7</td><td>形式検証</td><td>Tamarin Prover / ProVerif で §4 の定理を機械的に確かめる</td></tr>
+    </table></div>
+    <p>到達点の目安は、§4 の概略証明を自分で追えて、演習 4 の攻撃を自力で組み立てられることです。</p>
+  </div>
+</section>
+
+<section id="s8">
+  <h2><span class="sec">§8</span>理論として足りないもの</h2>
+  <div class="prose">
+    <p>§4 の前提の不足（A4〜A8）はこの版で直しました。残っている穴を、手の付け方ごとに分けて挙げます。</p>
+
+    <h3>証明の厳密さ</h3>
+    <p>主張は正しいと考えられますが、証明がまだ概略の段階にある部分です。</p>
+    <div class="tbl"><table>
+      <tr><th>項目</th><th>足りないこと</th></tr>
+      <tr><td>時刻のモデル</td><td>サーバーとブラウザの時計のずれ、離散時間か連続時間か。「時刻 $t$ に受理される」の形式的な定義</td></tr>
+      <tr><td>帰着の損失</td><td>multi-user EUF-CMA の損失を、使う署名方式について具体的に評価する</td></tr>
+      <tr><td>EUF と SUF</td><td>ECDSA は $(r,s)$ を $(r,-s)$ に変えても有効（展性）。challenge が使い捨てなら EUF で足りるはずだが、署名の値で重複を判定する実装では問題になりうるので、証明の中で明示する</td></tr>
+      <tr><td>同時実行</td><td>同じセッションへの並行した refresh と、challenge の発行・消費の原子性</td></tr>
+      <tr><td>JWT の解析</td><td>署名されるのはバイト列で、検証されるのはその解析結果。重複キーや正規化の違いでずれが生じないことを補題として示す</td></tr>
+    </table></div>
+
+    <h3>まだ定義していない性質</h3>
+    <div class="tbl"><table>
+      <tr><th>性質</th><th>内容</th></tr>
+      <tr><td>liveness</td><td>通信が公平に届くなら、正当なユーザーのセッションは切れず、保留されたリクエストはいずれ解放されること。5xx でセッションを終了しないという仕様の規定はこのための設計</td></tr>
+      <tr><td>通信全体での区別不能性</td><td>§5 は鍵だけを見た結果。refresh の時刻の規則性、アルゴリズムの選択、エラーの出方まで含めた区別不能性（ProVerif でいう trace equivalence）は未証明</td></tr>
+      <tr><td>Federated sessions</td><td>複数サイトで意図的に鍵を共有するので、リンク不能性の例外になる。「許可した RP の間でしか紐付かない」性質と、<code>.well-known</code> による双方の同意の役割を定義する必要がある</td></tr>
+      <tr><td>DBSC(E)</td><td>attestation の連鎖で A2（登録時の安全）をどこまで弱められるか</td></tr>
+      <tr><td>ブラウザ側の不変条件</td><td>「1 セッションで同時に走る refresh は 1 つ」などの状態機械としての性質。§2 で示したのは停止性だけ</td></tr>
+      <tr><td>パラメータの設計</td><td>$T$ を短くすれば安全になるが、refresh の負荷と TPM の待ち時間が増える。このかね合いの定量的な評価</td></tr>
+    </table></div>
+
+    <h3>使うべき枠組み</h3>
+    <p>暗号のゲームだけでは、Cookie、同一オリジンポリシー、<code>Sec-</code> ヘッダ、HttpOnly といった Web 側の仕組みを扱えません。A7 や A8 は、本来は仮定ではなくモデルの中で示すべきものです。</p>
+    <div class="tbl"><table>
+      <tr><th>枠組み</th><th>使い道</th></tr>
+      <tr><td>Web Infrastructure Model</td><td>Fett・Küsters・Schmitz によるブラウザと Web の形式モデル。OAuth や OpenID Connect の解析実績がある。DBSC の理論の本来の土台</td></tr>
+      <tr><td>UC フレームワーク</td><td>A1 を「署名は呼べるが鍵は読めない」理想機能 $\mathcal{F}_{\mathrm{TPM}}$ として定義し、TLS などと組み合わせても安全性が保たれることを示す</td></tr>
+      <tr><td>Tamarin / ProVerif</td><td>再登録、<code>none</code>、セッションの取り違えのような攻撃を自動で見つける</td></tr>
+      <tr><td>TLA+</td><td>ブラウザのアルゴリズム（保留、並行した refresh）の不変条件と liveness の検証</td></tr>
+    </table></div>
+
+    <h3>まとめ</h3>
+    <div class="tbl"><table>
+      <tr><th>区分</th><th>状態</th><th>位置づけ</th></tr>
+      <tr><td>前提の不足</td><td>§4 で修正済み</td><td>実装の要件表に反映</td></tr>
+      <tr><td>証明の厳密さ</td><td>主張は正しく、証明が概略</td><td>自分で詰める演習に向いている</td></tr>
+      <tr><td>未定義の性質</td><td>定義から作る必要がある</td><td>研究テーマの規模</td></tr>
+      <tr><td>枠組み</td><td>本格的にやるなら必要</td><td>中長期の課題</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<footer class="prose">
+  <p>出典：<a href="https://w3c.github.io/webappsec-dbsc/" target="_blank" rel="noopener">Device Bound Session Credentials（W3C Editor's Draft）</a>、<a href="https://github.com/w3c/webappsec-dbsc" target="_blank" rel="noopener">w3c/webappsec-dbsc（Explainer）</a>。DBSC(E) の概要文書は原文で未確認です。§2〜§5 と §8 の形式化・定理・演習・分析はこのノート独自のものです。</p>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.MathJax={tex:{inlineMath:[['$','$']],displayMath:[['$$','$$']],processEscapes:true},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" defer></script>
+<script>
+(function(){
+'use strict';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888888';
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const themeFns=[];const fireTheme=()=>themeFns.forEach(f=>f());
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',fireTheme);}catch(e){}
+new MutationObserver(fireTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const back=t=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+const seg=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const $=id=>document.getElementById(id);
+
+/* ---------- exposure-window controls (text works without WebGL) ---------- */
+const win={fns:[],get(){return {T:+$('in-T').value,D:+$('in-D').value,nc:$('in-nc').checked,ce:$('in-ce').checked};}};
+(function(){
+  const TB=50;
+  function upd(){
+    const s=win.get();$('v-T').textContent=s.T;$('v-D').textContent=s.D;
+    $('win-out').textContent=s.ce?'上限なし：攻撃者は Max-Age を無視して、盗んだ Cookie を使い続けられる（A4 が破れている）'
+      :s.nc?'上限なし：盗んだセッション ID だけで何度でも Cookie を更新できる'
+      :`上限 = t_b + Δc + T = ${TB} + ${s.D} + ${s.T} = ${TB+s.D+s.T} 分（侵害が終わってから ${s.D+s.T} 分）`;
+    win.fns.forEach(f=>f(s));
+  }
+  ['in-T','in-D','in-nc','in-ce'].forEach(id=>$(id).addEventListener('input',upd));upd();
+})();
+
+const nogl=()=>document.querySelectorAll('.stage').forEach(h=>h.classList.add('nogl'));
+if(!window.THREE){nogl();return;}
+const V3=THREE.Vector3;
+let R=null;try{R=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){R=null;}
+if(!R){nogl();return;}
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const cv=R.domElement;cv.id='gl';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+
+const TOK=['--copper','--teal','--alert','--cookie','--obj','--muted','--line','--stage','--fg','--surface'];
+const palette=()=>{const t={};TOK.forEach(k=>{t[k]=new THREE.Color(css(k));});return t;};
+let PAL=palette();themeFns.push(()=>{PAL=palette();});
+
+function kit(scene){
+  const reg=[];
+  const M=(tok,o={})=>{const {em,ei,...rest}=o;const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.6,metalness:.05},rest));if(em)m.emissiveIntensity=ei==null?.3:ei;reg.push([m,tok,em]);return m;};
+  const L=(tok,op=1)=>{const m=new THREE.LineBasicMaterial({transparent:op<1,opacity:op});reg.push([m,tok]);return m;};
+  const B=(tok,o={})=>{const m=new THREE.MeshBasicMaterial(o);reg.push([m,tok]);return m;};
+  const P=(tok,size)=>{const m=new THREE.PointsMaterial({size,sizeAttenuation:true});reg.push([m,tok]);return m;};
+  const apply=()=>{scene.background=PAL['--stage'].clone();reg.forEach(([m,tok,em])=>{m.color.copy(PAL[tok]);if(em)m.emissive.copy(PAL[em]);});};
+  themeFns.push(apply);return {M,L,B,P,apply};
+}
+function orbit(host,o,camera){
+  let drag=null;
+  host.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:o.theta,p:o.phi};o.user=true;try{host.setPointerCapture(e.pointerId);}catch(_){}});
+  host.addEventListener('pointermove',e=>{if(!drag)return;o.theta=drag.t-(e.clientX-drag.x)*0.008;o.phi=clamp(drag.p-(e.clientY-drag.y)*0.006,0.3,1.5);});
+  const end=()=>{drag=null;};host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);
+  return ()=>{const t=o.target;camera.position.set(t.x+o.r*Math.sin(o.phi)*Math.sin(o.theta),t.y+o.r*Math.cos(o.phi),t.z+o.r*Math.sin(o.phi)*Math.cos(o.theta));camera.lookAt(t);};
+}
+function label(st,text,cls,tone){
+  const el=document.createElement('div');el.className='lbl'+(cls?' '+cls:'');el.textContent=text;el.hidden=true;if(tone)el.dataset.tone=tone;st.layer.appendChild(el);
+  const l={el,pos:new V3(),on:false,obj:null,dy:0,below:/\bstatic\b/.test(cls||''),
+    set(t,tn){if(el.textContent!==t)el.textContent=t;if(tn!==undefined&&el.dataset.tone!==tn)el.dataset.tone=tn;}};
+  st.labels.push(l);return l;
+}
+const pv=new V3();
+function placeLabels(st){
+  for(const l of st.labels){
+    if(!l.on){if(!l.el.hidden)l.el.hidden=true;continue;}
+    if(l.obj){l.obj.getWorldPosition(l.pos);l.pos.y+=l.dy;}
+    pv.copy(l.pos).project(st.camera);
+    if(pv.z>1||pv.z<-1){l.el.hidden=true;continue;}
+    l.el.hidden=false;
+    l.el.style.transform=`translate(${((pv.x+1)/2*st.w).toFixed(1)}px,${((1-pv.y)/2*st.h).toFixed(1)}px) translate(-50%,${l.below?'0':'-115%'})`;
+  }
+}
+const stages=[];
+function stage3(id,c){
+  const host=$(id);if(!host)return null;
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(c.fov||38,1,0.1,200);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x667070,1.0));
+  const dl=new THREE.DirectionalLight(0xffffff,.65);dl.position.set(5,9,7);scene.add(dl);
+  const o={target:new V3(...(c.target||[0,0,0])),r:c.r||10,theta:c.theta||0,phi:c.phi||1.1,sway:c.sway==null?.2:c.sway,user:false};o.theta0=o.theta;
+  const st={host,scene,camera,o,c,w:0,h:0,visible:false,layer:host.querySelector('.labels'),labels:[],bill:[],tick:null,applied:false};
+  st.K=kit(scene);st.cam=orbit(host,o,camera);
+  st.lbl=(text,tone,cls)=>label(st,text,cls,tone);
+  stages.push(st);return st;
+}
+const tmpA=new V3();
+function arcPoint(a,b,p,h,out){out.lerpVectors(a,b,p);out.y+=Math.sin(Math.PI*p)*h;return out;}
+function arcLine(st,a,b,h,tok,op){const pts=[];for(let i=0;i<=40;i++)pts.push(arcPoint(a,b,i/40,h,new V3()));const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),st.K.L(tok,op));st.scene.add(l);return l;}
+function gridFloor(st,n,step,op){const gp=[];for(let i=-n;i<=n;i+=step)gp.push(-n,0,i,n,0,i,i,0,-n,i,0,n);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));st.scene.add(new THREE.LineSegments(g,st.K.L('--line',op||.9)));}
+function boxAt(st,w,h,d,tok,x,z,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),st.K.M(tok,o||{}));m.position.set(x,h/2,z);st.scene.add(m);return m;}
+function flyer(st){
+  const pm=new THREE.MeshStandardMaterial({roughness:.4,emissiveIntensity:.45});
+  const cyl=new THREE.CylinderGeometry(0.24,0.24,0.07,28);cyl.rotateX(Math.PI/2);
+  const ms={env:new THREE.Mesh(new THREE.BoxGeometry(0.42,0.28,0.06),pm),key:new THREE.Mesh(new THREE.OctahedronGeometry(0.22),pm),
+    cookie:new THREE.Mesh(cyl,pm),ball:new THREE.Mesh(new THREE.SphereGeometry(0.17,18,12),pm),cube:new THREE.Mesh(new THREE.BoxGeometry(0.3,0.3,0.3),pm)};
+  Object.values(ms).forEach(m=>{m.visible=false;st.scene.add(m);});
+  const l=st.lbl('');
+  return {
+    hide(){for(const k in ms)ms[k].visible=false;l.on=false;},
+    fly(kind,a,b,p,tone,text,h){
+      if(p<=0||p>=1)return;const m=ms[kind];m.visible=true;arcPoint(a,b,ease(p),h==null?1.6:h,m.position);m.rotation.y=p*6;
+      pm.color.copy(PAL['--'+tone]);pm.emissive.copy(PAL['--'+tone]);
+      if(text){l.on=true;l.pos.copy(m.position);l.pos.y+=0.32;l.set(text,tone);}
+    }
+  };
+}
+function skNode(st){const g=new THREE.Group();g.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.56,0.56,0.56)),st.K.L('--copper')));const k=new THREE.Mesh(new THREE.OctahedronGeometry(0.17),st.K.M('--copper',{em:'--copper',ei:.5}));g.add(k);g.userData.key=k;st.scene.add(g);return g;}
+function xMark(st,tok){const g=new THREE.Group();const m=st.K.M(tok,{em:tok,ei:.5});[-1,1].forEach(s=>{const b=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.13,0.06),m);b.rotation.z=s*Math.PI/4;g.add(b);});st.scene.add(g);st.bill.push(g);return g;}
+function checkMark(st,tok){const g=new THREE.Group();const m=st.K.M(tok,{em:tok,ei:.5});const a=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.13,0.06),m);a.rotation.z=-Math.PI/4;a.position.set(-0.2,-0.06,0);const b=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.13,0.06),m);b.rotation.z=Math.PI/4;b.position.set(0.12,0.12,0);g.add(a,b);st.scene.add(g);st.bill.push(g);return g;}
+function makeCookie(st,pos,tok){
+  tok=tok||'--cookie';const g=new THREE.Group();g.position.copy(pos);
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.07,32),st.K.M(tok,{em:tok,ei:.2}));d.rotation.x=Math.PI/2;g.add(d);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.36,0.44,48),st.K.B(tok,{side:THREE.DoubleSide}));g.add(ring);let fr=1;
+  g.setFrac=f=>{f=clamp(f,0,1);if(Math.abs(fr-f)<0.004)return;fr=f;ring.geometry.dispose();ring.geometry=new THREE.RingGeometry(0.36,0.44,48,1,Math.PI/2,Math.max(0.0001,f*Math.PI*2));ring.visible=f>0.002;};
+  st.scene.add(g);st.bill.push(g);return g;
+}
+function stepper(S,o){
+  const st={step:0,p:REDUCE?1:0,hold:0,playing:!REDUCE&&!(o&&o.paused)};
+  st.go=i=>{st.step=(i+S.length)%S.length;st.p=REDUCE?1:0;st.hold=0;o&&o.onStep&&o.onStep(st.step);};
+  st.adv=dt=>{if(st.p<1)st.p=REDUCE?1:Math.min(1,st.p+dt/S[st.step].d);else if(st.playing){st.hold+=dt;if(st.hold>((o&&o.hold)||1600))st.go(st.step+1);}};
+  return st;
+}
+
+/* ================= §0 protocol theater ================= */
+(function(){
+  const st=stage3('proto',{fov:38,target:[0,.8,-.5],r:11.5,rNarrow:16.5,narrowAt:1.3,phi:1.08,sway:.25});if(!st)return;
+  const {scene,K}=st,{M,L}=K;
+  gridFloor(st,7,1);
+  const A={dev:new V3(-3.6,1.0,0.6),srv:new V3(3.6,1.4,0.6),atk:new V3(0,1.0,-3.2),devCookie:new V3(-3.6,2.35,0.6),atkCookie:new V3(0,2.05,-3.2)};
+  arcLine(st,A.dev,A.srv,1.6,'--muted',.28);arcLine(st,A.dev,A.atk,1.2,'--muted',.28);arcLine(st,A.atk,A.srv,1.2,'--muted',.28);
+  const dev=new THREE.Group();dev.position.set(-3.6,0,0.6);scene.add(dev);
+  const devBase=new THREE.Mesh(new THREE.BoxGeometry(2.0,0.12,1.4),M('--obj'));devBase.position.y=0.06;dev.add(devBase);
+  const scr=new THREE.Mesh(new THREE.BoxGeometry(2.0,1.3,0.08),M('--obj'));scr.position.set(0,0.8,-0.68);scr.rotation.x=-0.12;dev.add(scr);
+  const chipMat=M('--copper',{em:'--copper',ei:.15,metalness:.4,roughness:.35});
+  const chip=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.1,0.5),chipMat);chip.position.set(0.5,0.17,0.25);dev.add(chip);
+  const cage=skNode(st);cage.position.set(-3.1,0.52,0.85);const priv=cage.userData.key;
+  const cageWorld=new V3(-3.1,0.52,0.85);
+  const srv=new THREE.Group();srv.position.set(3.6,0,0.6);scene.add(srv);
+  for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.38,1.2),M('--obj'));s.position.y=0.2+i*0.44;srv.add(s);
+    const led=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.05,0.02),M('--teal',{em:'--teal',ei:.7}));led.position.set(-0.45,0.2+i*0.44,0.61);srv.add(led);}
+  const pkStore=new THREE.Mesh(new THREE.SphereGeometry(0.16,24,16),M('--teal',{em:'--teal',ei:.45}));pkStore.position.set(3.6,1.62,0.6);scene.add(pkStore);
+  const pkBubble=new THREE.Mesh(new THREE.SphereGeometry(0.14,24,16),M('--teal',{em:'--teal',ei:.45}));scene.add(pkBubble);
+  const atk=new THREE.Group();atk.position.set(0,0,-3.2);scene.add(atk);
+  const ab=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.1,1.0),M('--alert',{roughness:.5}));ab.position.y=0.05;atk.add(ab);
+  const as=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.95,0.06),M('--obj'));as.position.set(0,0.58,-0.48);as.rotation.x=-0.12;atk.add(as);
+  const devC=makeCookie(st,A.devCookie),atkC=makeCookie(st,A.atkCookie);
+  const xm=xMark(st,'--alert');xm.position.set(2.0,2.0,0.1);
+  const F=flyer(st);
+  const lb={dev:st.lbl('ブラウザ（TPM 搭載）',null,'static'),srv:st.lbl('サーバー',null,'static'),atk:st.lbl('攻撃者の端末',null,'static'),
+    sk:st.lbl('sk（取り出せない）','copper'),pk:st.lbl('sid ↦ pk','teal'),atkC:st.lbl('盗んだ Cookie','alert'),defer:st.lbl('リクエスト保留中','cookie'),
+    act:st.lbl(''),x:st.lbl('検証失敗 → 拒否','alert')};
+  lb.dev.pos.set(-3.6,0,1.45);lb.srv.pos.set(3.6,0,1.4);lb.atk.pos.set(0,0,-2.55);lb.dev.on=lb.srv.on=lb.atk.on=true;
+  lb.sk.pos.set(-3.1,0.95,0.85);lb.pk.pos.set(3.6,1.92,0.6);lb.atkC.pos.set(0,2.6,-3.2);lb.defer.pos.set(-3.6,2.55,0.6);lb.x.pos.set(2.0,2.55,0.1);
+  let fDev=1,fAtk=1;
+  function base(i){
+    F.hide();lb.act.on=false;
+    priv.visible=i>=3;priv.scale.setScalar(1);lb.sk.on=i>=3;
+    pkBubble.visible=false;pkStore.visible=i>=4;lb.pk.on=i>=4;
+    devC.visible=(i>=5&&i<=6)||i>=8;fDev=1;atkC.visible=i===6;fAtk=1;lb.atkC.on=atkC.visible;
+    lb.defer.on=false;xm.visible=false;lb.x.on=false;chipMat.emissiveIntensity=0.15;
+  }
+  const act=(text,pos,tone)=>{lb.act.on=true;lb.act.pos.copy(pos);lb.act.set(text,tone);};
+  const signPulse=s=>{if(s<=0||s>=1)return;chipMat.emissiveIntensity=0.15+1.1*Math.sin(Math.PI*s);priv.scale.setScalar(1+0.4*Math.sin(Math.PI*s));};
+  const S=[
+    {t:'登場するもの',h:'ブラウザ（TPM）  ⇄  サーバー        攻撃者の端末',x:'左がブラウザで、銅色のチップが TPM、その上の枠が秘密鍵の置き場所です。右がサーバー、奥が攻撃者の端末です。ドラッグで視点を回せます。',d:1800,run(){}},
+    {t:'サーバーが登録を指示する',h:'Secure-Session-Registration: (ES256 RS256);path="/StartSession";challenge="c0"',x:'ログイン成功の応答にこのヘッダを付けると、ブラウザは DBSC セッションの登録を始めます。',d:2200,
+      run(p){F.fly('env',A.srv,A.dev,p,'copper','Secure-Session-Registration');}},
+    {t:'端末の中で鍵ペアを作る',h:'(sk, pk) ← KeyGen()        // ES256 = P-256 + SHA-256',x:'秘密鍵 sk は TPM の中で作られ、外へ出ません（前提 A1）。外に出せるのは公開鍵 pk だけです。',d:2400,
+      run(p){priv.visible=true;priv.scale.setScalar(Math.max(0.001,back(Math.min(1,p*1.4))));lb.sk.on=p>0.45;signPulse(Math.min(.999,p*1.2));
+        const q=seg(p,.45,1);if(q>0){pkBubble.visible=true;pkBubble.position.lerpVectors(cageWorld,A.dev,ease(q));pkBubble.position.y+=0.25*q;pkBubble.scale.setScalar(Math.max(.01,q));act('pk（公開してよい）',pkBubble.position.clone().setY(pkBubble.position.y+0.3),'teal');}}},
+    {t:'公開鍵を登録する',h:'POST /StartSession\nSecure-Session-Response: JWT{ typ:"dbsc+jwt", jwk:pk, jti:"c0" }  ← sk で署名',x:'pk 自身で署名した JWT を送ります。サーバーは sid ↦ pk を保存します。自己署名なので、登録時点の端末が安全であること（前提 A2）が前提です。',d:2200,
+      run(p){F.fly('env',A.dev,A.srv,p,'teal','JWT { jwk: pk, jti: c0 }');if(p>=1){pkStore.visible=true;lb.pk.on=true;}}},
+    {t:'短命の Cookie を受け取る',h:'200 OK\nSet-Cookie: auth_cookie=…; Max-Age=600\n{ "session_identifier": "sid", "refresh_url": "/refresh", … }',x:'Cookie の寿命 T は数分です。Cookie の周りの輪が残り時間を表します。',d:2000,
+      run(p){F.fly('cookie',A.srv,A.devCookie,p,'cookie','Set-Cookie（寿命 T）');if(p>=1)devC.visible=true;}},
+    {t:'マルウェアが Cookie を盗む',h:'attacker ← auth_cookie        // ただのバイト列なのでコピーできる',x:'Cookie はコピーできますが、sk はコピーできません。攻撃者が Max-Age を書き換えても、サーバーが発行時刻から期限を判定するので（A4）、なりすませるのは数分間だけです。',d:2000,
+      run(p){F.fly('cookie',A.devCookie,A.atkCookie,p,'alert','コピーされた Cookie',1.0);if(p>=1){atkC.visible=true;lb.atkC.on=true;}}},
+    {t:'Cookie が期限切れになる',h:'now > issued + T  ⇒  サーバーは受理しない / ブラウザは Defer(r, s, t) = true',x:'ブラウザは範囲内のリクエストを保留し、refresh を始めます。攻撃者側の Cookie も、サーバーが期限切れとして拒否するので使えなくなります。',d:2600,
+      run(p){fDev=1-p;fAtk=1-p;if(p>=0.98){devC.visible=false;atkC.visible=false;lb.atkC.on=false;lb.defer.on=true;}}},
+    {t:'鍵の所有を証明して更新する',h:'POST /refresh   Sec-Secure-Session-Id: sid\n← 403          Secure-Session-Challenge: "c1";id="sid"\nPOST /refresh   Secure-Session-Response: JWT{ jti:"c1" }  ← Sign(sk, ·)\n← 200          Set-Cookie: auth_cookie=…（新）',x:'c1 はサーバーが一様乱数で選んだ新しい値です。それへの正しい署名は sk を持つ者にしか作れません。保留していたリクエストはここで再開されます。',d:5200,
+      run(p){lb.defer.on=p<0.8;
+        F.fly('env',A.dev,A.srv,seg(p,0,.22),'teal','Sec-Secure-Session-Id: sid');
+        F.fly('env',A.srv,A.dev,seg(p,.22,.44),'copper','403 + challenge c1');
+        const s=seg(p,.44,.58);signPulse(s);if(s>0&&s<1)act('Sign(sk, c1)',cageWorld.clone().setY(1.25),'copper');
+        F.fly('key',A.dev,A.srv,seg(p,.58,.8),'teal','JWT{ jti: c1 } + 署名');
+        F.fly('cookie',A.srv,A.devCookie,seg(p,.8,1),'cookie','Set-Cookie（新）');
+        if(p>=1)devC.visible=true;}},
+    {t:'攻撃者は更新できない',h:'POST /refresh   Sec-Secure-Session-Id: sid      // 盗んだ値\n← 403          Secure-Session-Challenge: "c2"\nPOST /refresh   Secure-Session-Response: ???     // sk がないので署名できない\n← 拒否',x:'c2 への正しい署名を作ることは EUF-CMA の偽造そのものです。これが §4 の定理 4.8 の直観です。',d:4600,
+      run(p){F.fly('env',A.atk,A.srv,seg(p,0,.25),'alert','Sec-Secure-Session-Id: sid',1.2);
+        F.fly('env',A.srv,A.atk,seg(p,.25,.5),'copper','challenge c2',1.2);
+        F.fly('key',A.atk,A.srv,seg(p,.5,.75),'alert','偽の署名',1.2);
+        const q=seg(p,.75,.92);if(q>0){xm.visible=true;xm.scale.setScalar(Math.max(.01,back(q)));lb.x.on=true;}}}
+  ];
+  const tEl=$('cap-title'),hEl=document.querySelector('#cap-head code'),xEl=$('cap-text'),playB=$('p-play'),dotsEl=$('p-dots');
+  const sp=stepper(S,{hold:1700,onStep:()=>cap()});
+  const dots=S.map((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i;b.setAttribute('aria-label',`場面 ${i}：${s.t}`);b.addEventListener('click',()=>sp.go(i));dotsEl.appendChild(b);return b;});
+  function cap(){const s=S[sp.step];tEl.innerHTML='';const sm=document.createElement('small');sm.textContent=`${sp.step} / ${S.length-1}`;tEl.append(sm,document.createTextNode(s.t));hEl.textContent=s.h;xEl.textContent=s.x;dots.forEach((b,i)=>b.setAttribute('aria-current',i===sp.step?'step':'false'));playB.textContent=sp.playing?'一時停止':'自動再生';}
+  $('p-prev').addEventListener('click',()=>sp.go(sp.step-1));$('p-next').addEventListener('click',()=>sp.go(sp.step+1));
+  playB.addEventListener('click',()=>{sp.playing=!sp.playing;sp.hold=0;cap();});cap();
+  st.tick=dt=>{sp.adv(dt);base(sp.step);S[sp.step].run(sp.p);devC.setFrac(fDev);atkC.setFrac(fAtk);};
+})();
+
+/* ================= §0 key direction: conventional vs DBSC ================= */
+(function(){
+  const st=stage3('keyflip',{fov:38,target:[0,.9,0],r:17,rNarrow:27,narrowAt:1.3,phi:1.08,sway:.15});if(!st)return;
+  const {scene,K}=st,{M}=K;
+  gridFloor(st,9,1,.6);
+  const div=new THREE.Mesh(new THREE.BoxGeometry(0.03,2.6,7),M('--line'));div.position.set(0,1.3,0);scene.add(div);
+  function world(x0,dbsc){
+    const P={b:new V3(x0-2.3,0,1.2),s:new V3(x0+2.3,0,1.2),a:new V3(x0,0,-2.3)};
+    boxAt(st,1.5,0.9,1.0,'--obj',P.b.x,P.b.z);boxAt(st,1.2,1.5,1.0,'--obj',P.s.x,P.s.z);boxAt(st,1.3,0.6,0.9,'--alert',P.a.x,P.a.z,{roughness:.5});
+    const sk=skNode(st);
+    if(dbsc)sk.position.set(P.b.x,1.3,P.b.z);else sk.position.set(P.s.x-0.35,1.95,P.s.z);
+    const pk=new THREE.Mesh(new THREE.SphereGeometry(0.17,20,14),M('--teal',{em:'--teal',ei:.4}));pk.position.set(dbsc?P.s.x:P.s.x+0.4,1.85,P.s.z);scene.add(pk);
+    const nm=(t,p,dz)=>{const l=st.lbl(t,null,'static');l.pos.set(p.x,0,p.z+dz);l.on=true;};
+    nm('ブラウザ',P.b,0.65);nm('サーバー',P.s,0.65);nm('攻撃者',P.a,0.6);
+    const ti=st.lbl(dbsc?'DBSC：秘密鍵は端末（TPM）にある':'従来：秘密鍵はサーバーにある',dbsc?'teal':'alert','eq');ti.pos.set(x0,4.1,0);ti.on=true;
+    const skL=st.lbl(dbsc?'sk（端末の中）':'sk（発行用）','copper','sm');skL.pos.copy(sk.position);skL.pos.y+=0.4;skL.on=true;
+    const pkL=st.lbl(dbsc?'pk（検証用）':'pk（検証用）','teal','sm');pkL.obj=pk;pkL.dy=0.25;pkL.on=true;
+    const ckPos=new V3(P.b.x,dbsc?2.15:1.75,P.b.z),ackPos=new V3(P.a.x,1.45,P.a.z);
+    const ck=makeCookie(st,ckPos),ack=makeCookie(st,ackPos);
+    const mark=dbsc?xMark(st,'--teal'):checkMark(st,'--alert');mark.position.set(P.s.x,2.75,P.s.z-0.6);
+    const res=st.lbl(dbsc?'拒否：c への署名は sk がないと作れない':'受理：Verify(pk, token) = 1（誰が出しても）',dbsc?'teal':'alert');res.pos.set(P.s.x,3.25,P.s.z-0.6);
+    const F=flyer(st);
+    const aB=P.b.clone().setY(1.0),aS=P.s.clone().setY(1.6),aA=P.a.clone().setY(0.8);
+    return {tick(p){
+      F.hide();ck.visible=false;ack.visible=false;mark.visible=false;res.on=false;let fc=1,fa=1;
+      F.fly('cookie',aS,ckPos,seg(p,0,.15),'cookie',dbsc?'短命 Cookie':'署名付きトークン');if(p>=.15)ck.visible=true;
+      F.fly('cookie',ckPos,ackPos,seg(p,.2,.35),'alert','コピー',1.0);if(p>=.35)ack.visible=true;
+      if(dbsc){
+        const ex=seg(p,.38,.5);fc=1-ex;fa=1-ex;if(ex>=1){ck.visible=false;ack.visible=false;}
+        F.fly('env',aA,aS,seg(p,.52,.64),'alert','盗んだ ID で refresh',1.2);
+        F.fly('env',aS,aA,seg(p,.64,.74),'copper','challenge c',1.2);
+        F.fly('key',aA,aS,seg(p,.74,.84),'alert','署名できない',1.2);
+        if(p>=.86){mark.visible=true;mark.scale.setScalar(Math.max(.01,back(seg(p,.86,.93))));res.on=true;}
+      }else{
+        F.fly('cookie',aA,aS,seg(p,.45,.62),'alert','盗んだトークンで要求',1.2);
+        F.fly('env',aS,aA,seg(p,.64,.78),'teal','200 OK',1.2);
+        if(p>=.8){mark.visible=true;mark.scale.setScalar(Math.max(.01,back(seg(p,.8,.87))));res.on=true;}
+      }
+      ck.setFrac(fc);ack.setFrac(fa);
+    }};
+  }
+  const W1=world(-4.7,false),W2=world(4.7,true);
+  st.tick=(dt,now)=>{const p=REDUCE?0.97:(now%10000)/10000;W1.tick(p);W2.tick(p);};
+})();
+
+/* ================= §1 three layers ================= */
+(function(){
+  const st=stage3('layers',{fov:38,target:[0,1.9,0],r:13.5,rNarrow:20,narrowAt:1.3,phi:1.22,theta:.4,sway:.3});if(!st)return;
+  const {scene,K}=st,{M,L}=K;
+  const LY=[{y:3.8,tok:'--teal',name:'7 Framework ＝ 状態空間（定義）',items:['Session store','Device bound session','Session scope','Session credential']},
+    {y:1.9,tok:'--copper',name:'8 Algorithms ＝ 述語と遷移（手続き）',items:['8.2 InScope','8.3 Allowed','8.5 Defer','8.10 登録','8.11 鍵生成']},
+    {y:0,tok:'--cookie',name:'9 Formats ＝ 符号化（表現）',items:['Registration','Challenge','Response','Sec-Secure-Session-Id','JSON 指示','Proof JWT']}];
+  const pos={};
+  LY.forEach(Ly=>{
+    const g=new THREE.BoxGeometry(10,0.06,3.2);
+    const slab=new THREE.Mesh(g,M(Ly.tok,{transparent:true,opacity:.2,depthWrite:false}));slab.position.y=Ly.y;scene.add(slab);
+    const ed=new THREE.LineSegments(new THREE.EdgesGeometry(g),L(Ly.tok,.8));ed.position.y=Ly.y;scene.add(ed);
+    const nl=st.lbl(Ly.name,Ly.tok.slice(2),'eq');nl.pos.set(-5.2,Ly.y+0.1,1.6);nl.on=true;
+    Ly.items.forEach((it,i)=>{const x=-3.8+i*(7.6/(Ly.items.length-1));const b=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.3,0.5),M(Ly.tok,{em:Ly.tok,ei:.25}));b.position.set(x,Ly.y+0.18,-0.3);scene.add(b);pos[it]=b.position.clone();
+      const l=st.lbl(it,null,'sm');l.pos.set(x,Ly.y+0.42,-0.3);l.on=true;});
+  });
+  const links=[['8.2 InScope','Session scope'],['8.5 Defer','Session scope'],['8.5 Defer','Session credential'],['8.3 Allowed','Device bound session'],
+    ['8.10 登録','Session store'],['8.11 鍵生成','Device bound session'],['8.10 登録','Registration'],['8.10 登録','Response'],['8.10 登録','JSON 指示'],
+    ['8.5 Defer','Sec-Secure-Session-Id'],['8.5 Defer','Challenge'],['Response','Proof JWT']];
+  const pulses=links.map(([a,b],i)=>{const A=pos[a],Bp=pos[b];scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([A,Bp]),L('--muted',.55)));
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.06,10,8),M('--fg',{em:'--fg',ei:.4}));scene.add(m);return {A,B:Bp,m,ph:i*0.17};});
+  st.tick=(dt,now)=>{pulses.forEach(q=>{const f=REDUCE?.5:((now/2600+q.ph)%1);q.m.position.lerpVectors(q.A,q.B,f);});};
+})();
+
+/* ================= §2 decision machine ================= */
+(function(){
+  const st=stage3('gates',{fov:38,target:[0.3,1.3,0.3],r:12.5,rNarrow:19,narrowAt:1.3,phi:1.1,theta:.3,sway:.15});if(!st)return;
+  const {scene,K}=st,{M}=K;
+  const GX=[-4.2,-1.4,1.4,4.2];
+  const track=new THREE.Mesh(new THREE.BoxGeometry(14,0.05,0.7),M('--obj'));track.position.set(0,0.02,0);scene.add(track);
+  const lane=new THREE.Mesh(new THREE.BoxGeometry(11,0.05,0.7),M('--obj',{transparent:true,opacity:.5}));lane.position.set(1.4,0.02,2.0);scene.add(lane);
+  const gm=GX.map(x=>{const mat=new THREE.MeshStandardMaterial({roughness:.5,emissiveIntensity:.35});const g=new THREE.Group();
+    [-0.75,0.75].forEach(z=>{const p=new THREE.Mesh(new THREE.BoxGeometry(0.16,1.6,0.16),mat);p.position.set(0,0.8,z);g.add(p);});
+    const top=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,1.66),mat);top.position.set(0,1.62,0);g.add(top);g.position.x=x;scene.add(g);return mat;});
+  ['$t \\lt t_{\\exp}$','$\\mathsf{InScope}(s,u)$','$\\mathsf{Allowed}(s,o_r)$','$\\exists c\\in C.\\ \\lnot\\mathsf{Present}$'].forEach((t,i)=>{const l=st.lbl(t,null,'eq');l.pos.set(GX[i],1.95,0.75);l.on=true;});
+  const andL=st.lbl('$\\mathsf{Defer}=$ 4 つの門をすべて通ること（連言）',null,'eq');andL.pos.set(0,-0.05,2.9);andL.on=true;andL.below=true;
+  const RULES=[{t:'inc',h:'*',p:'/'},{t:'exc',h:'*',p:'/static'},{t:'inc',h:'cdn.example.com',p:'/static/app'}];
+  const rm=RULES.map((r,i)=>{const mat=new THREE.MeshStandardMaterial({roughness:.5,transparent:true,opacity:.9,emissiveIntensity:.3});
+    const m=new THREE.Mesh(new THREE.BoxGeometry(2.4,0.34,0.9),mat);m.position.set(-1.4,2.75+i*0.5,-1.4);scene.add(m);
+    const l=st.lbl(`ρ${'₁₂₃'[i]}  ${r.t}  ${r.h}  ${r.p}`,null,'sm');l.pos.set(-1.4,2.8+i*0.5,-0.9);l.on=true;return {mat,m};});
+  const stackL=st.lbl('ルール列（上から＝後ろから調べる）',null,'sm static');stackL.pos.set(-1.4,4.3,-1.4);stackL.on=true;stackL.below=false;
+  const scanL=st.lbl('','copper');scanL.pos.set(-1.4,4.75,-1.4);
+  const hold=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9),M('--cookie',{em:'--cookie',ei:.2}));hold.position.set(6.3,0.45,0);scene.add(hold);
+  const holdL=st.lbl('保留して refresh を送る','cookie');holdL.pos.set(6.3,1.2,0);
+  const passL=st.lbl('保留せず、そのまま送信','teal');passL.pos.set(6.3,0.5,2.0);
+  const pktM=new THREE.MeshStandardMaterial({roughness:.4,emissiveIntensity:.4});const pkt=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.28,0.06),pktM);scene.add(pkt);st.bill.push(pkt);
+  const pktL=st.lbl('','teal','sm');pktL.obj=pkt;pktL.dy=.32;
+  const F=flyer(st);
+  const UREF='https://example.com/refresh';
+  const hostMatch=(h,host)=>h==='*'||(h.startsWith('*.')?(host.endsWith(h.slice(1))&&host!==h.slice(2)):host===h);
+  const pathMatch=(p,path)=>p==='/'||path===p||path.startsWith(p+'/');
+  function evaluate(){
+    const s=$('g-url').value,u=new URL(s),site=u.hostname.split('.').slice(-2).join('.');
+    const base=site==='example.com',isRef=s===UREF;let visited=[],istar=0,scan='inc';
+    if(base&&!isRef){for(let i=RULES.length-1;i>=0;i--){visited.push(i);if(hostMatch(RULES[i].h,u.hostname)&&pathMatch(RULES[i].p,u.pathname)){istar=i+1;scan=RULES[i].t;break;}}}
+    const inScope=base&&!isRef&&scan==='inc';const g=[$('g-alive').checked,inScope,$('g-allow').checked,$('g-miss').checked];
+    return {u,base,isRef,visited,istar,scan,g,defer:g.every(Boolean)};
+  }
+  let E,KF,rev,scanStart,scanDur,endT,endState,tt=0;
+  function build(){
+    E=evaluate();KF=[{t:0,x:-6.6,z:0}];rev=[Infinity,Infinity,Infinity,Infinity];scanStart=Infinity;scanDur=E.visited.length*450;endState='defer';let t=0;
+    for(let i=0;i<4;i++){
+      t+=800;KF.push({t,x:GX[i]-0.6,z:0});if(i===1)scanStart=t;t+=450+(i===1?scanDur:0);rev[i]=t;KF.push({t,x:GX[i]-0.6,z:0});
+      if(!E.g[i]){t+=700;KF.push({t,x:GX[i]+0.5,z:2.0});t+=Math.max(500,(6.3-GX[i])*260);KF.push({t,x:6.3,z:2.0});endState='pass';break;}
+    }
+    if(endState==='defer'){t+=900;KF.push({t,x:5.7,z:0});}
+    endT=t;tt=REDUCE?endT+2000:0;
+    const b=v=>v?'真':'偽';let sc;
+    if(!E.base)sc='Base が偽：別サイトの URL なので範囲外';
+    else if(E.isRef)sc='u = u_ref：自分の refresh URL なので範囲外（定理 2.9）';
+    else sc='Scan：'+E.visited.map(i=>`ρ${i+1}${i+1===E.istar?' 当てはまる':' ×'}`).join(' → ')+(E.istar?`  ⇒ i* = ${E.istar}, ${E.scan}（補題 2.6）`:'  ⇒ どれも当てはまらない, inc');
+    $('g-out').textContent=`${sc}\nDefer = ${b(E.g[0])} ∧ ${b(E.g[1])} ∧ ${b(E.g[2])} ∧ ${b(E.g[3])} = ${b(E.defer)}`;
+    pktL.set(E.u.hostname+E.u.pathname,'teal');
+  }
+  ['g-url','g-alive','g-allow','g-miss'].forEach(id=>$(id).addEventListener('input',build));build();
+  function kfAt(t){for(let i=1;i<KF.length;i++){if(t<=KF[i].t){const a=KF[i-1],b=KF[i];const f=b.t===a.t?1:(t-a.t)/(b.t-a.t);return [a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f];}}const l=KF[KF.length-1];return [l.x,l.z];}
+  st.tick=dt=>{
+    tt+=dt;if(!REDUCE&&tt>endT+2600)tt=0;
+    const [x,z]=kfAt(tt);pkt.position.set(x,0.45,z);pktL.on=true;pktM.color.copy(PAL['--teal']);pktM.emissive.copy(PAL['--teal']);
+    gm.forEach((m,i)=>{const done=tt>=rev[i];const c=done?(E.g[i]?PAL['--teal']:PAL['--alert']):PAL['--muted'];m.color.copy(c);m.emissive.copy(c);m.emissiveIntensity=done?.45:.05;});
+    const scanning=tt>=scanStart&&tt<scanStart+scanDur;const sIdx=scanning?E.visited[Math.floor((tt-scanStart)/450)]:-1;const after=tt>=scanStart+scanDur;
+    rm.forEach((r,i)=>{const base=RULES[i].t==='inc'?PAL['--teal']:PAL['--alert'];r.mat.color.copy(base).lerp(PAL['--obj'],.6);r.mat.emissive.setRGB(0,0,0);r.m.scale.setScalar(1);
+      if(i===sIdx){r.mat.color.copy(PAL['--copper']);r.mat.emissive.copy(PAL['--copper']);r.m.scale.setScalar(1.08);}
+      if(after&&E.istar===i+1){r.mat.color.copy(base);r.mat.emissive.copy(base);r.m.scale.setScalar(1.12);}});
+    scanL.on=after&&E.base&&!E.isRef;scanL.set(E.istar?`i* = ${E.istar} → ${E.scan}`:'当てはまるルールなし → inc',E.scan==='inc'?'teal':'alert');
+    holdL.on=endState==='defer'&&tt>=endT;passL.on=endState==='pass'&&tt>=endT;
+    F.hide();if(endState==='defer'&&tt>endT)F.fly('env',new V3(6.3,0.9,0),new V3(6.3,4.2,-1.0),seg(tt,endT+200,endT+1800),'copper','refresh → u_ref（範囲外なので保留されない）',0.4);
+  };
+})();
+
+/* ================= §3 EUF-CMA arena ================= */
+(function(){
+  const st=stage3('euf',{fov:38,target:[0,.9,.3],r:12,rNarrow:18,narrowAt:1.3,phi:1.12,theta:.1,sway:.2});if(!st)return;
+  const {scene,K}=st,{M,L}=K;
+  gridFloor(st,6,1,.6);
+  const C=new V3(-3.6,0,0),Ap=new V3(3.6,0,0),Qc=new V3(0,0.65,-2.4),OUT=new V3(0,0.6,1.9);
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(0.9,1.0,0.5,32),M('--obj'));ped.position.set(C.x,0.25,C.z);scene.add(ped);
+  const sk=skNode(st);sk.position.set(C.x,0.95,C.z);
+  boxAt(st,1.3,0.9,1.0,'--alert',Ap.x,Ap.z,{roughness:.5});
+  const qBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.4,1.3,1.4)),L('--muted'));qBox.position.copy(Qc);scene.add(qBox);
+  const SUB='₁₂₃';
+  const cubes=[0,1,2].map(i=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.32,0.32),M('--fg',{em:'--fg',ei:.1}));m.position.set(-1+i,0.45,-2.4);scene.add(m);return m;});
+  const cubeL=cubes.map((c,i)=>{const l=st.lbl(`m${SUB[i]}`,null,'sm');l.obj=c;l.dy=.3;return l;});
+  const outM=new THREE.MeshStandardMaterial({roughness:.4,emissiveIntensity:.3});const outC=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.36,0.36),outM);outC.position.copy(OUT);scene.add(outC);
+  const lampM=[-1.3,1.3].map(x=>{const mat=new THREE.MeshStandardMaterial({roughness:.4,emissiveIntensity:.6});const m=new THREE.Mesh(new THREE.SphereGeometry(0.28,24,16),mat);m.position.set(x,0.35,3.1);scene.add(m);return mat;});
+  const n1=st.lbl('チャレンジャー（鍵を作る）',null,'static');n1.pos.set(C.x,0,1.2);n1.on=true;
+  const n2=st.lbl('攻撃者 A',null,'static');n2.pos.set(Ap.x,0,0.9);n2.on=true;
+  const lq=st.lbl('$Q$：署名させたメッセージの集合',null,'eq');lq.pos.set(0,1.45,-2.4);lq.on=true;
+  const l1=st.lbl('$\\mathsf{Verify}(pk,m^*,\\pi^*)=1$',null,'eq');l1.pos.set(-1.3,0.8,3.1);l1.on=true;
+  const l2=st.lbl('$m^*\\notin Q$',null,'eq');l2.pos.set(1.3,0.8,3.1);l2.on=true;
+  const res=st.lbl('','teal');res.pos.set(0,1.75,3.1);
+  const F=flyer(st);
+  const aC=new V3(C.x,1.0,C.z),aA=new V3(Ap.x,1.0,Ap.z);
+  let lamp=[-1,-1];
+  const S=[{d:1600,run(p){F.fly('ball',aC,aA,p,'teal','pk');}}];
+  for(let i=0;i<3;i++)S.push({d:2400,run(p){F.fly('cube',aA,aC,seg(p,0,.45),'fg',`O(m${SUB[i]})`);F.fly('key',aC,aA,seg(p,.45,.9),'copper',`Sign(sk, m${SUB[i]})`);
+    const q=seg(p,.45,.7);cubes[i].visible=q>0;cubes[i].scale.setScalar(Math.max(.01,back(q)));cubeL[i].on=q>0;}});
+  S.push({d:3600,run(p){F.fly('cube',aA,OUT,seg(p,0,.35),'fg','m* = m₂（Q にある）, π* = 本物の署名');if(p>=.35){outC.visible=true;outM.color.copy(PAL['--fg']);outM.emissive.copy(PAL['--fg']);lamp=[1,0];res.on=true;res.set('負け：m* ∈ Q なので数えない','alert');}}});
+  S.push({d:3600,run(p){F.fly('cube',aA,OUT,seg(p,0,.35),'alert','m* = 新しいメッセージ, π* = ?');if(p>=.35){outC.visible=true;outM.color.copy(PAL['--alert']);outM.emissive.copy(PAL['--alert']);lamp=[0,1];res.on=true;res.set('負け：sk なしでは正しい π* を作れない','alert');}}});
+  S.push({d:3000,run(){lamp=[2,2];res.on=true;res.set('両方点灯で勝ち。その確率が Adv（安全なら無視できる）','teal');}});
+  const sp=stepper(S,{hold:1200});
+  st.tick=(dt,now)=>{
+    sp.adv(dt);const i=sp.step;F.hide();outC.visible=false;res.on=false;lamp=[-1,-1];
+    cubes.forEach((c,j)=>{c.visible=i>j+1;c.scale.setScalar(1);cubeL[j].on=c.visible;});
+    S[i].run(sp.p);
+    lampM.forEach((m,j)=>{const s=lamp[j];const c=s===1?PAL['--teal']:s===0?PAL['--alert']:s===2?PAL['--copper']:PAL['--muted'];m.color.copy(c);m.emissive.copy(c);m.emissiveIntensity=s===-1?.05:s===2?.35+.3*Math.sin(now/300):.6;});
+  };
+})();
+
+/* ================= §3 elliptic curve on a torus ================= */
+(function(){
+  const st=stage3('torus',{fov:40,r:7.3,rNarrow:8.4,narrowAt:.9,theta:.35,phi:1.12,sway:0});if(!st)return;
+  const {scene,K}=st,{M,L,B}=K;
+  const P=97,md=a=>((a%P)+P)%P;
+  const inv=a=>{let r=1,b=md(a),e=P-2;while(e>0){if(e&1)r=r*b%P;b=b*b%P;e>>=1;}return r;};
+  const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
+  let CB=0,pts=[];
+  for(let b=1;b<P;b++){if(md(b*b-4)===0)continue;const ps=[];for(let x=0;x<P;x++){const rhs=md(x*x%P*x-3*x+b);for(let y=0;y<P;y++)if(y*y%P===rhs)ps.push([x,y]);}
+    if(isPrime(ps.length+1)){CB=b;pts=ps;break;}if(!CB){CB=b;pts=ps;}}
+  const add=(A,Bp)=>{if(!A)return Bp;if(!Bp)return A;const [x1,y1]=A,[x2,y2]=Bp;if(x1===x2&&md(y1+y2)===0)return null;
+    const l=(x1===x2&&y1===y2)?md((3*x1*x1-3)*inv(2*y1)):md((y2-y1)*inv(x2-x1));const x3=md(l*l-x1-x2);return [x3,md(l*(x1-x3)-y1)];};
+  const G=pts.find(q=>q[1]!==0);const mult=[G];let cur=G;while(mult.length<5000){cur=add(cur,G);if(!cur)break;mult.push(cur);}
+  const n=mult.length+1,mn=a=>((a%n)+n)%n;
+  const invN=a=>{let r=1,b=mn(a),e=n-2;while(e>0){if(e&1)r=r*b%n;b=b*b%n;e>>=1;}return r;};
+  const hashE=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%n;return h||1;};
+  $('c-eq').textContent=`y² = x³ − 3x + ${CB} (mod ${P})`;$('c-n').textContent=pts.length+1;
+  const Rr=2.0,rr0=0.85;
+  const posOf=(pt,out)=>{const u=2*Math.PI*pt[0]/P,v=2*Math.PI*pt[1]/P,rr=rr0+0.03;return out.set((Rr+rr*Math.cos(v))*Math.cos(u),(Rr+rr*Math.cos(v))*Math.sin(u),rr*Math.sin(v));};
+  const grp=new THREE.Group();grp.rotation.x=-1.05;scene.add(grp);
+  grp.add(new THREE.Mesh(new THREE.TorusGeometry(Rr,rr0,36,120),M('--obj',{transparent:true,opacity:.28,depthWrite:false,roughness:.9})));
+  grp.add(new THREE.Mesh(new THREE.TorusGeometry(Rr,rr0+0.005,12,48),B('--muted',{wireframe:true,transparent:true,opacity:.14})));
+  const im=new THREE.InstancedMesh(new THREE.SphereGeometry(0.035,8,6),M('--muted'),pts.length);
+  const m4=new THREE.Matrix4(),tv=new V3();pts.forEach((pt,i)=>{posOf(pt,tv);m4.makeTranslation(tv.x,tv.y,tv.z);im.setMatrixAt(i,m4);});grp.add(im);
+  const sph=(r,tok,ei)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),M(tok,{em:tok,ei:ei==null?.5:ei}));grp.add(m);return m;};
+  const walker=sph(.1,'--copper'),gMark=sph(.075,'--copper',.2),qMark=sph(.13,'--teal'),u1M=sph(.1,'--copper'),u2M=sph(.1,'--teal'),rM=sph(.16,'--cookie',.6);
+  posOf(G,gMark.position);
+  const TR=26,trail=[];
+  for(let i=0;i<TR;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));const m=new THREE.LineBasicMaterial({transparent:true,opacity:0});const ln=new THREE.Line(g,m);ln.frustumCulled=false;grp.add(ln);trail.push({m,g,age:1e9});}
+  let ti=0;const ta=new V3(),tb=new V3();
+  const pushTrail=(a,b)=>{const t=trail[ti];ti=(ti+1)%TR;posOf(a,ta);posOf(b,tb);t.g.attributes.position.array.set([ta.x,ta.y,ta.z,tb.x,tb.y,tb.z]);t.g.attributes.position.needsUpdate=true;t.age=0;};
+  function mkArc(tok){const N2=49;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(N2*3),3));const ln=new THREE.Line(g,L(tok));ln.frustumCulled=false;grp.add(ln);
+    return {set(a,b,bulge){const arr=g.attributes.position.array;for(let i=0;i<N2;i++){const t=i/(N2-1);tmpA.lerpVectors(a,b,t);tmpA.multiplyScalar(1+bulge*Math.sin(Math.PI*t));arr[i*3]=tmpA.x;arr[i*3+1]=tmpA.y;arr[i*3+2]=tmpA.z;}g.attributes.position.needsUpdate=true;},
+      prog(p){g.setDrawRange(0,Math.max(0,Math.round(p*N2)));ln.visible=p>0;}};}
+  const arcs={gu1:mkArc('--copper'),qu2:mkArc('--teal'),u1r:mkArc('--cookie'),u2r:mkArc('--cookie'),r1:mkArc('--alert'),r2:mkArc('--alert')};
+  const lG=st.lbl('G','copper'),lQ=st.lbl('Q = dG','teal'),lW=st.lbl('kG','copper'),lU1=st.lbl('u₁G','copper'),lU2=st.lbl('u₂Q','teal'),lR=st.lbl('R = kG','cookie'),lEq=st.lbl('','cookie','eq'),lEq2=st.lbl('','teal','eq');
+  lG.obj=gMark;lG.dy=.14;lQ.obj=qMark;lQ.dy=.18;lW.obj=walker;lW.dy=.15;lU1.obj=u1M;lU1.dy=.15;lU2.obj=u2M;lU2.dy=.15;lR.obj=rM;lR.dy=.2;lEq.obj=rM;lEq.dy=.62;lEq2.obj=qMark;lEq2.dy=.62;
+  const kEl=$('t-k'),ptEl=$('t-pt'),qEl=$('t-q'),sEl=$('t-st'),rng=$('d-range'),dv=$('d-val');
+  rng.max=String(n-1);rng.value=String(Math.min(37,n-1));dv.textContent=rng.value;rng.addEventListener('input',()=>{dv.textContent=rng.value;});
+  const fmt=q=>q?`(${q[0]}, ${q[1]})`:'O';
+  const dl=(el,rows)=>{el.innerHTML='';rows.forEach(([a,b])=>{const dt=document.createElement('dt');dt.textContent=a;const dd=document.createElement('dd');dd.textContent=b;el.append(dt,dd);});};
+  /* DLP */
+  let d=1,k=1,hopT=1,found=false,holdT=0;const from=new V3(),to=new V3();
+  function readout(){kEl.textContent=`k = ${k}`;ptEl.textContent=fmt(mult[k-1]);qEl.textContent=fmt(mult[d-1]);
+    if(found){sEl.textContent=`一致：d = ${d}（${k} 回目で発見）`;sEl.className='found';}else{sEl.textContent='探索中…';sEl.className='';}}
+  function round(dd){d=clamp(dd,1,n-1);k=1;found=false;holdT=0;hopT=1;trail.forEach(t=>{t.age=1e9;});posOf(mult[d-1],qMark.position);posOf(mult[0],from);to.copy(from);
+    if(REDUCE||d===1){k=d;found=true;posOf(mult[d-1],from);to.copy(from);}readout();}
+  $('d-go').addEventListener('click',()=>round(+rng.value));
+  /* signing */
+  const signWith=(dd,e,kk)=>{const Rp=mult[kk-1];const r=Rp[0]%n;if(!r)return null;const s=mn(invN(kk)*mn(e+r*dd));if(!s)return null;return {k:kk,R:Rp,r,s};};
+  const randK=()=>1+Math.floor(Math.random()*(n-1));
+  let V=null,vt=0;
+  function newSig(){
+    const dd=+rng.value,e=hashE('refresh challenge c1');let s=null;for(let i=0;i<300&&!s;i++)s=signWith(dd,e,randK());
+    const w=invN(s.s),u1=mn(e*w),u2=mn(s.r*w),U1=mult[u1-1],U2=mult[mn(u2*dd)-1],X=add(U1,U2);
+    V=Object.assign({d:dd,e,w,u1,u2,U1,U2,X},s);V.ok=!!X&&X[0]===s.R[0]&&X[1]===s.R[1]&&X[0]%n===s.r;
+    posOf(mult[dd-1],qMark.position);posOf(U1,u1M.position);posOf(U2,u2M.position);posOf(s.R,rM.position);
+    arcs.gu1.set(gMark.position,u1M.position,.35);arcs.qu2.set(qMark.position,u2M.position,.35);arcs.u1r.set(u1M.position,rM.position,.25);arcs.u2r.set(u2M.position,rM.position,.25);
+    lEq.set('u₁G + u₂Q = w(e + rd)G = kG = R','cookie');lEq2.set(`Q = ${dd}G`,'teal');
+    dl($('v-out'),[['鍵',`n = ${n},  d = ${dd},  Q = dG = ${fmt(mult[dd-1])}`],['メッセージ',`e = H(m) mod n = ${e}`],['署名 1',`k = ${s.k},  R = kG = ${fmt(s.R)},  r = x(R) mod n = ${s.r}`],
+      ['署名 2',`s = k⁻¹(e + rd) mod n = ${s.s}`],['検証 1',`w = s⁻¹ = ${w},  u₁ = ew = ${u1},  u₂ = rw = ${u2}`],['検証 2',`u₁G + u₂Q = ${fmt(X)}`],['判定',`x mod n = ${X?X[0]%n:'–'} ${V.ok?'= r ✓ 受理':'≠ r'}`]]);
+    vt=0;
+  }
+  let Rz=null,rt=0;
+  function newReuse(){
+    const dd=+rng.value,e1=hashE('message A');let e2=hashE('message B');if(e2===e1)e2=mn(e2+1)||1;
+    let s1=null,s2=null,kk=0;for(let i=0;i<300&&!(s1&&s2);i++){kk=randK();s1=signWith(dd,e1,kk);s2=signWith(dd,e2,kk);}
+    const r=s1.r,kRec=mn((e1-e2)*invN(mn(s1.s-s2.s))),dRec=mn((s1.s*kRec-e1)*invN(r));
+    Rz={d:dd,e1,e2,k:kk,R:s1.R,r,s1:s1.s,s2:s2.s,kRec,dRec,ok:kRec===kk&&dRec===dd};
+    posOf(mult[dd-1],qMark.position);posOf(s1.R,rM.position);arcs.r1.set(gMark.position,rM.position,.3);arcs.r2.set(gMark.position,rM.position,.6);
+    lEq.set(`k = (e₁ − e₂)/(s₁ − s₂) = ${kRec}`,'alert');lEq2.set(`d = (s₁k − e₁)/r = ${dRec} ${Rz.ok?'✓':''}`,'alert');
+    dl($('r-out'),[['署名 1',`e₁ = ${e1},  (r, s₁) = (${r}, ${s1.s})`],['署名 2',`e₂ = ${e2},  (r, s₂) = (${r}, ${s2.s})`],['共通の R',`R = ${fmt(s1.R)}（同じ k なので r も同じ）`],
+      ['k の復元',`(e₁ − e₂)(s₁ − s₂)⁻¹ mod n = ${kRec}`],['d の復元',`(s₁k − e₁) r⁻¹ mod n = ${dRec}`],['確認',`本当の d = ${dd} ${Rz.ok?'→ 一致：秘密鍵が漏れた':'→ 不一致'}`]]);
+    rt=0;
+  }
+  $('v-new').addEventListener('click',newSig);$('r-new').addEventListener('click',newReuse);
+  /* modes */
+  let mode='dlp';const panes={dlp:$('pane-dlp'),verify:$('pane-verify'),reuse:$('pane-reuse')};
+  const tabs=[...document.querySelectorAll('#torus-tabs button')];
+  function setMode(m){mode=m;tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));for(const key in panes)panes[key].hidden=key!==m;
+    if(m==='dlp')round(+rng.value);if(m==='verify')newSig();if(m==='reuse')newReuse();}
+  tabs.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+  round(+rng.value);
+  st.tick=(dt)=>{
+    if(!REDUCE)grp.rotation.z+=dt*0.00006;
+    [walker,u1M,u2M,rM].forEach(o=>{o.visible=false;});Object.values(arcs).forEach(a=>a.prog(0));
+    [lW,lU1,lU2,lR,lEq,lEq2].forEach(l=>{l.on=false;});lG.on=true;lQ.on=true;qMark.visible=true;
+    const showTrail=mode==='dlp';
+    if(mode==='dlp'){
+      walker.visible=true;
+      if(!found){hopT+=dt/150;if(hopT>=1){if(k===d){found=true;readout();}else{pushTrail(mult[k-1],mult[k]);k++;hopT=0;posOf(mult[k-2],from);posOf(mult[k-1],to);readout();}}}
+      else if(!REDUCE){holdT+=dt;if(holdT>3600){const nd=2+Math.floor(Math.random()*(n-2));rng.value=String(nd);dv.textContent=rng.value;round(nd);}}
+      walker.position.lerpVectors(from,to,ease(Math.min(1,hopT)));lW.on=!found&&k>1;lW.set(`${k}G`);
+    }else if(mode==='verify'&&V){
+      vt+=dt;const T=REDUCE?1e9:vt,p1=seg(T,0,1200),p2=seg(T,1200,2400),p3=seg(T,2400,3600);
+      arcs.gu1.prog(p1);arcs.qu2.prog(p2);arcs.u1r.prog(p3);arcs.u2r.prog(p3);
+      u1M.visible=p1>=1;lU1.on=p1>=1;u2M.visible=p2>=1;lU2.on=p2>=1;rM.visible=p3>=1;lR.on=p3>=1;lEq.on=p3>=1;
+      if(!REDUCE&&vt>8500)newSig();
+    }else if(mode==='reuse'&&Rz){
+      rt+=dt;const T=REDUCE?1e9:rt,p1=seg(T,0,1200),p2=seg(T,1200,2400);
+      arcs.r1.prog(p1);arcs.r2.prog(p2);rM.visible=p1>=1;lR.on=p1>=1;lR.set('R（2 つの署名で共通）','alert');lEq.on=T>2600;lEq2.on=T>3400;
+      if(!REDUCE&&rt>9000)newReuse();
+    }
+    if(mode!=='reuse')lR.set('R = kG','cookie');
+    trail.forEach(t=>{t.age+=dt;t.m.opacity=showTrail?Math.max(0,1-t.age/2600)*0.85:0;t.m.color.copy(PAL['--copper']);});
+  };
+})();
+
+/* ================= §4 exposure timeline ================= */
+(function(){
+  const st=stage3('win3',{fov:36,target:[0,.3,.2],r:13.5,rNarrow:21,narrowAt:1.3,phi:.98,theta:-.3,sway:.12});if(!st)return;
+  const {scene,K}=st,{M}=K;
+  const X=t=>-7+t*14/120,TA=20,TB=50,Z={v:-1.7,c:0,a:1.7};
+  const ground=new THREE.Mesh(new THREE.BoxGeometry(14.6,0.04,5.6),M('--obj',{transparent:true,opacity:.35}));ground.position.y=-0.02;scene.add(ground);
+  for(let m=0;m<=120;m+=10){const t=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.02,0.3),M('--muted'));t.position.set(X(m),0.01,2.75);scene.add(t);
+    if(m%20===0){const l=st.lbl(m===120?'120 分':String(m),null,'sm static');l.pos.set(X(m),0,2.9);l.on=true;}}
+  const mA=M('--cookie'),mB=M('--cookie',{transparent:true,opacity:.5});
+  const bar=(mat,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1,0.3,0.6),mat);m.position.z=z;scene.add(m);return m;};
+  const setBar=(m,t0,t1,h)=>{h=h||0.3;const a=X(clamp(t0,0,120)),b=X(clamp(t1,0,120));m.visible=b-a>0.01;m.scale.set(Math.max(0.001,b-a-0.04),h/0.3,1);m.position.x=(a+b)/2;m.position.y=h/2;};
+  const vb=[];for(let i=0;i<121;i++)vb.push(bar(i%2?mB:mA,Z.v));
+  const cb=bar(M('--alert'),Z.c);setBar(cb,TA,TB,0.5);
+  const a1=bar(M('--alert'),Z.a),a2=bar(M('--copper'),Z.a),a3=bar(M('--cookie'),Z.a),ainf=bar(M('--alert',{transparent:true,opacity:.45}),Z.a);
+  const wall=new THREE.Mesh(new THREE.BoxGeometry(0.05,1.6,5.2),M('--copper',{transparent:true,opacity:.35,depthWrite:false}));wall.position.y=.8;scene.add(wall);
+  [TA,TB].forEach((t,i)=>{const p=new THREE.Mesh(new THREE.BoxGeometry(0.03,1.1,0.03),M('--fg'));p.position.set(X(t),0.55,2.45);scene.add(p);const l=st.lbl(i?'t_b':'t_a',null,'sm');l.pos.set(X(t),1.15,2.45);l.on=true;});
+  const lv=st.lbl('被害者の Cookie（寿命 T ごとに refresh）',null,'sm');lv.pos.set(X(0)+1.9,0.75,Z.v);lv.on=true;
+  const lc=st.lbl('侵害期間：Cookie を読め、署名オラクルを呼べる','alert','sm');lc.pos.set(X(35),0.95,Z.c);lc.on=true;
+  const la=st.lbl('攻撃者（最悪の場合）',null,'sm');la.pos.set(X(0)+1.2,0.75,Z.a);la.on=true;
+  const lD=st.lbl('Δc：侵害中に署名した challenge の残り','copper','sm'),lT=st.lbl('T：その challenge で得た Cookie','cookie','sm'),lW=st.lbl('','copper','eq'),lInf=st.lbl('∞：上限なし','alert','eq');
+  const cursor=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.04,5.4),M('--fg'));cursor.position.y=0.05;scene.add(cursor);
+  const atkS=new THREE.Mesh(new THREE.SphereGeometry(0.17,18,12),M('--alert',{em:'--alert',ei:.5}));scene.add(atkS);
+  const stopL=st.lbl('ここで拒否（定理 4.8）','teal');stopL.obj=atkS;stopL.dy=.3;
+  let S=win.get(),bound=0,inf=false;
+  function update(s){
+    S=s;inf=s.nc||s.ce;bound=TB+s.D+s.T;
+    vb.forEach((m,i)=>{const t0=i*s.T;if(t0>=120){m.visible=false;return;}setBar(m,t0,(i+1)*s.T);});
+    setBar(a1,TA,TB);
+    if(inf){a2.visible=a3.visible=false;setBar(ainf,TB,120);wall.visible=false;lD.on=lT.on=lW.on=false;lInf.on=true;lInf.pos.set(X(100),0.9,Z.a);}
+    else{ainf.visible=false;setBar(a2,TB,TB+s.D);setBar(a3,TB+s.D,bound);wall.visible=bound<=120;wall.position.x=X(Math.min(120,bound));
+      lD.on=s.D>0;lD.pos.set(X(TB+s.D/2),0.65,Z.a+0.45);lT.on=true;lT.pos.set(X(Math.min(120,TB+s.D+s.T/2)),1.0,Z.a+0.45);
+      lW.on=bound<=120;lW.set(`上限 t_b + Δc + T = ${bound} 分`,'copper');lW.pos.set(X(Math.min(120,bound)),1.75,0);lInf.on=false;}
+  }
+  win.fns.push(update);update(win.get());
+  st.tick=(dt,now)=>{
+    const tt=REDUCE?120:((now%10000)/10000)*130;const t=Math.min(120,tt);cursor.position.x=X(t);
+    const lim=inf?120:Math.min(120,bound);atkS.visible=t>=TA;atkS.position.set(X(Math.min(t,lim)),0.55,Z.a);
+    stopL.on=!inf&&t>=lim&&lim<120;
+  };
+})();
+
+/* ================= §4 proof tree ================= */
+(function(){
+  const st=stage3('tree',{fov:38,target:[0,1.0,0],r:13.5,rNarrow:20,narrowAt:1.2,phi:1.32,theta:0,sway:.25});if(!st)return;
+  const {scene,K}=st,{M,L}=K;
+  const N={win:new V3(0,4.3,0),F:new V3(-3.6,2.5,0),nF:new V3(2.0,2.5,0),E1:new V3(0.3,0.8,0),E2:new V3(3.7,0.8,0)};
+  const Bk={F:new V3(-3.6,-0.9,0),E1:new V3(0.3,-0.9,0),E2:new V3(3.7,-0.9,0)};
+  const node=(p,tok)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5),M(tok,{em:tok,ei:.25}));m.position.copy(p);scene.add(m);};
+  node(N.win,'--alert');node(N.F,'--cookie');node(N.nF,'--muted');node(N.E1,'--copper');node(N.E2,'--teal');
+  const edge=(a,b)=>scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),L('--muted',.7)));
+  const top=k=>Bk[k].clone().setY(Bk[k].y+0.7);
+  edge(N.win,N.F);edge(N.win,N.nF);edge(N.nF,N.E1);edge(N.nF,N.E2);edge(N.F,top('F'));edge(N.E1,top('E1'));edge(N.E2,top('E2'));
+  const bk={};
+  [['F','--cookie'],['E1','--copper'],['E2','--teal']].forEach(([k,tok])=>{
+    const glass=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1.4,28,1,true),M('--muted',{transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}));glass.position.copy(Bk[k]);scene.add(glass);
+    const fill=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1,28),M(tok,{em:tok,ei:.25,transparent:true,opacity:.85}));fill.position.copy(Bk[k]);scene.add(fill);bk[k]={fill,n:0};});
+  [[N.win,'Win：上限の後に受理される','alert'],[N.F,'F：Cookie の偽造','cookie'],[N.nF,'¬F：本物の Cookie',null],[N.E1,'E1：(sid, m*) ∈ Q','copper'],[N.E2,'E2：(sid, m*) ∉ Q','teal']]
+    .forEach(([p,t,tn])=>{const l=st.lbl(t,tn);l.pos.copy(p);l.pos.y+=0.4;l.on=true;});
+  const mid=(a,b)=>a.clone().add(b).multiplyScalar(.5);
+  [[mid(N.win,N.F),'定義 4.2'],[mid(N.win,N.nF),'補題 4.5・4.6：R3 経由で c* は t_b より後'],[mid(N.nF,N.E1),'補題 4.7'],[mid(N.nF,N.E2),'A1・A2・A6 で帰着']]
+    .forEach(([p,t])=>{const l=st.lbl(t,null,'sm');l.pos.copy(p);l.on=true;});
+  [['F',"$\\mathrm{Adv}^{\\mathrm{forge}}_{\\mathrm{cookie}}(B')$"],['E1','$q_s\\,q_c/2^{\\lambda}$'],['E2','$\\mathrm{Adv}^{\\mathrm{mu\\text{-}euf\\text{-}cma}}_{\\Sigma,N}(B)$']]
+    .forEach(([k,t])=>{const l=st.lbl(t,null,'eq');l.pos.copy(Bk[k]);l.pos.y-=0.8;l.on=true;l.below=true;});
+  const sum=st.lbl('$\\Pr[\\mathsf{Win}]\\le$ 3 つの和（和集合の上界）',null,'eq');sum.pos.set(0,-2.3,0);sum.on=true;sum.below=true;
+  const paths={F:[N.win,N.F,Bk.F],E1:[N.win,N.nF,N.E1,Bk.E1],E2:[N.win,N.nF,N.E2,Bk.E2]};
+  const pm={F:M('--cookie',{em:'--cookie',ei:.5}),E1:M('--copper',{em:'--copper',ei:.5}),E2:M('--teal',{em:'--teal',ei:.5})};
+  const pick=()=>{const r=Math.random();return r<.25?'F':r<.55?'E1':'E2';};
+  const parts=[];for(let i=0;i<30;i++){const k=pick();const m=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),pm[k]);scene.add(m);parts.push({m,k,u:-i*0.11});}
+  const setFill=(b,h)=>{b.fill.scale.y=Math.max(0.02,h);b.fill.position.y=-0.9-0.7+Math.max(0.02,h)/2;};
+  if(REDUCE){setFill(bk.F,.45);setFill(bk.E1,.6);setFill(bk.E2,.95);parts.forEach(p=>{p.m.visible=false;});}
+  st.tick=dt=>{
+    if(REDUCE)return;
+    for(const p of parts){
+      p.u+=dt/2600;if(p.u<0){p.m.visible=false;continue;}
+      if(p.u>=1){bk[p.k].n++;p.k=pick();p.m.material=pm[p.k];p.u=0;}
+      const pts=paths[p.k],s=pts.length-1,f=p.u*s,i=Math.min(Math.floor(f),s-1);p.m.visible=true;p.m.position.lerpVectors(pts[i],pts[i+1],f-i);
+    }
+    const tot=bk.F.n+bk.E1.n+bk.E2.n;if(tot>160){bk.F.n=bk.E1.n=bk.E2.n=0;}
+    for(const k in bk)setFill(bk[k],Math.min(1.35,bk[k].n/55));
+  };
+})();
+
+/* ================= §5 privacy ================= */
+(function(){
+  const st=stage3('priv',{fov:38,target:[0,1.3,0],r:12.5,rNarrow:19,narrowAt:1.3,phi:1.12,theta:0,sway:.18});if(!st)return;
+  const {scene,K}=st,{M,L,P}=K;
+  const gLink=new THREE.Group(),gTime=new THREE.Group();scene.add(gLink,gTime);
+  const cubeC=[new V3(-3.4,1.9,-0.4),new V3(3.4,1.9,-0.4)];
+  cubeC.forEach(c=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3,3,3)),L('--muted',.7));e.position.copy(c);gLink.add(e);});
+  const dev=(x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.6,0.7),M('--obj'));m.position.set(x,0.3,z);gLink.add(m);return new V3(x,0.7,z);};
+  const dL=dev(-3.4,2.4),dR1=dev(2.6,2.4),dR2=dev(4.2,2.4);const D=[[dL,dL],[dR1,dR2]];
+  const MAXP=70;
+  const clouds=[0,1].map(()=>[0,1].map(j=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(MAXP*3),3));g.setDrawRange(0,0);gLink.add(new THREE.Points(g,P(j?'--teal':'--copper',.14)));return {g,n:0};}));
+  const flashes=[0,1].map(()=>[0,1].map(j=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));const m=new THREE.LineBasicMaterial({transparent:true,opacity:0});const ln=new THREE.Line(g,m);ln.frustumCulled=false;gLink.add(ln);return {g,m,age:1e9,tok:j?'--teal':'--copper'};}));
+  const LL=[];const ll=(t,tn,cls,x,y,z)=>{const l=st.lbl(t,tn,cls);l.pos.set(x,y,z);LL.push(l);return l;};
+  ll('β = 1：同じ端末で 2 回登録',null,null,-3.4,3.75,-0.4);ll('β = 0：別々の端末で 1 回ずつ',null,null,3.4,3.75,-0.4);
+  ll('$(pk_1,pk_2)\\sim\\mathcal{K}\\times\\mathcal{K}$',null,'eq',0,2.6,-0.4);ll('どちらも同じ分布 → Adv = 0（定理 5.2）','teal',null,0,1.8,-0.4);
+  ll('pk₁','copper','sm',-5.2,3.2,-0.4);ll('pk₂','teal','sm',-5.2,2.7,-0.4);
+  let acc=0;
+  function sample(){
+    for(let w=0;w<2;w++)for(let j=0;j<2;j++){const c=clouds[w][j];if(c.n>=MAXP){clouds[w].forEach(q=>{q.n=0;});}
+      const arr=c.g.attributes.position.array,i=c.n;const p=cubeC[w];const x=p.x+(Math.random()-.5)*2.8,y=p.y+(Math.random()-.5)*2.8,z=p.z+(Math.random()-.5)*2.8;
+      arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z;c.n++;c.g.setDrawRange(0,c.n);c.g.attributes.position.needsUpdate=true;
+      const f=flashes[w][j];const s=D[w][j];f.g.attributes.position.array.set([s.x,s.y,s.z,x,y,z]);f.g.attributes.position.needsUpdate=true;f.age=0;}
+  }
+  if(REDUCE)for(let i=0;i<50;i++)sample();
+  /* timing */
+  const NB=24,bx=i=>-5.75+i*0.5;
+  const fl=new THREE.Mesh(new THREE.BoxGeometry(12.6,0.04,3.2),M('--obj',{transparent:true,opacity:.35}));fl.position.y=-0.02;gTime.add(fl);
+  const rows=[{z:-0.7,tok:'--teal'},{z:0.7,tok:'--copper'}].map(r=>{const mat=M(r.tok,{em:r.tok,ei:.15});return {z:r.z,bars:Array.from({length:NB},(_,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(0.42,1,0.5),mat);m.position.set(bx(i),0,r.z);gTime.add(m);return m;}),cur:new Array(NB).fill(0),tgt:new Array(NB).fill(0)};});
+  const TL=[];const tl=(t,tn,cls,x,y,z,below)=>{const l=st.lbl(t,tn,cls);l.pos.set(x,y,z);l.below=!!below;TL.push(l);return l;};
+  tl('0 ms',null,'sm static',bx(0),0,1.3,true);tl('300 ms',null,'sm static',bx(12),0,1.3,true);tl('600 ms',null,'sm static',bx(23),0,1.3,true);
+  tl('L = 0（未ログイン）','teal','sm',-6.6,0.4,-0.7);tl('L = 1（ログイン中）','copper','sm',-6.6,0.4,0.7);
+  const sdL=tl('','fg','eq',0,4.4,0);
+  const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;};
+  const pmf=(mu,sd)=>{const c=x=>0.5*(1+erf((x-mu)/(sd*Math.SQRT2)));const a=[];let s=0;for(let i=0;i<NB;i++){const v=c(25*i+25)-c(25*i);a.push(v);s+=v;}return a.map(v=>v/s);};
+  const P0=pmf(90,20),P1r=pmf(390,45);
+  let sd=0;
+  function setTiming(){const chk=$('pv-check').checked;const p1=chk?P0:P1r;sd=0.5*P0.reduce((a,v,i)=>a+Math.abs(v-p1[i]),0);
+    rows[0].tgt=P0.map(v=>v*7);rows[1].tgt=p1.map(v=>v*7);
+    sdL.set(`統計的距離 Δ(P₀, P₁) = ${sd.toFixed(3)}`,chk?'teal':'alert');
+    $('pv-out').textContent=chk?`Δ = ${sd.toFixed(3)}：クロスサイトでは refresh が起きないので、L によらず同じ分布（定理 5.5）`:`Δ = ${sd.toFixed(3)}：L = 1 のときだけ refresh が起きて約 300 ms 遅れるので、ほぼ確実に見分けられる`;
+    if(REDUCE)rows.forEach(r=>{r.cur=r.tgt.slice();});}
+  $('pv-check').addEventListener('input',setTiming);setTiming();
+  let pm='link';const tabs=[...document.querySelectorAll('#priv-tabs button')];
+  function setPM(m){pm=m;tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pm===m)));gLink.visible=m==='link';gTime.visible=m==='time';$('pv-time-ctl').hidden=m!=='time';
+    if(m==='link')$('pv-out').textContent='鍵だけを見る限り、どんな判定でも Adv = 0（定理 5.2）。左右の点の雲は同じ分布から出ている';else setTiming();}
+  tabs.forEach(b=>b.addEventListener('click',()=>setPM(b.dataset.pm)));setPM('link');
+  st.tick=dt=>{
+    LL.forEach(l=>{l.on=pm==='link';});TL.forEach(l=>{l.on=pm==='time';});
+    if(pm==='link'){
+      if(!REDUCE){acc+=dt;if(acc>220){acc=0;sample();}}
+      flashes.forEach(w=>w.forEach(f=>{f.age+=dt;f.m.opacity=Math.max(0,1-f.age/500)*.8;f.m.color.copy(PAL[f.tok]);}));
+    }else{
+      rows.forEach(r=>r.bars.forEach((m,i)=>{r.cur[i]+=(r.tgt[i]-r.cur[i])*Math.min(1,dt/220);const h=Math.max(0.01,r.cur[i]);m.scale.y=h;m.position.y=h/2;}));
+    }
+  };
+})();
+
+requestAnimationFrame(function loop(now){
+  requestAnimationFrame(loop);
+  frame(now);
+});
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(64,now-last);last=now;
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const pr=R.getPixelRatio();if(cv.width!==Math.round(W*pr)||cv.height!==Math.round(H*pr))R.setSize(W,H,false);
+  R.setScissorTest(false);R.setClearColor(0x000000,0);R.clear();R.setScissorTest(true);
+  for(const st of stages){
+    const r=st.host.getBoundingClientRect();
+    const x=r.left+st.host.clientLeft,y=r.top+st.host.clientTop,w=st.host.clientWidth,h=st.host.clientHeight;
+    if(!(w>0&&h>0&&y+h>0&&y<H&&x+w>0&&x<W)){if(st.visible){st.visible=false;st.labels.forEach(l=>{l.el.hidden=true;});}continue;}
+    st.visible=true;
+    if(!st.applied){st.K.apply();st.applied=true;}
+    if(w!==st.w||h!==st.h){st.w=w;st.h=h;st.camera.aspect=w/h;st.camera.updateProjectionMatrix();if(st.c.rNarrow)st.o.r=(w/h<(st.c.narrowAt||1.2))?st.c.rNarrow:st.c.r;}
+    if(st.tick)st.tick(dt,now);
+    if(!st.o.user&&!REDUCE&&st.o.sway)st.o.theta=st.o.theta0+Math.sin(now/7000)*st.o.sway;
+    st.cam();for(const g of st.bill)g.quaternion.copy(st.camera.quaternion);
+    R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.render(st.scene,st.camera);
+    placeLabels(st);
+  }
+}
+})();
+</script>
+
+</body>
+</html>
